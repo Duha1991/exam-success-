@@ -181,11 +181,11 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 </div>
 <div class="dropdown-step" id="os-customer-step" style="display:none">
 <div class="order-divider"></div>
-<details class="order-customer-outer" id="os-customer-outer">
-<summary>أكد معلومات طلبك 👇🏻</summary>
-<div class="order-customer-outer-body">
-<details class="order-customer-inner" id="os-customer-inner" open>
-<summary>📝 معلومات الطلب لمندوب التوصيل</summary>
+<div class="order-customer-outer" id="os-customer-outer">
+<button type="button" class="customer-info-toggle" id="os-customer-toggle">أكد معلومات طلبك 👇🏻</button>
+<div class="order-customer-outer-body" id="os-customer-outer-body" style="display:none">
+<div class="order-customer-inner" id="os-customer-inner">
+
 <div class="order-customer-fields">
 <p class="customer-help">أدخل المعلومات اللازمة لتوصيل طلبك والتواصل معك.</p>
 <div class="customer-grid">
@@ -197,14 +197,14 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <textarea id="os-address" placeholder="العنوان بالتفصيل"></textarea>
 <textarea aria-label="ملاحظات" id="os-notes" placeholder="ملاحظات (اختياري)"></textarea>
 </div>
-</details>
+</div>
 <button class="confirm-order-btn" id="os-confirm" type="button">أكد طلب</button>
 <div class="add-before-cart">
 <button class="add-order-btn" id="os-add" type="button">➕ إضافة الطلب إلى السلة</button>
 <p class="order-note" id="os-note"></p>
 </div>
 </div>
-</details>
+</div>
 <div id="os-more-dropdown" style="display:none"><button id="os-more" type="button" hidden></button></div>
 </div>
 </div>
@@ -814,6 +814,39 @@ body.owner-admin-mode #admin-login,body.owner-admin-mode #admin-panel{display:no
 #order-cart .confirm-order-btn{width:100%}
 @media(max-width:650px){#order-cart .order-customer-outer>summary,#order-cart .order-add-another>summary{font-size:16px;padding:14px 12px}}
 </style>
+
+<style id="customer-info-direct-open-fix">
+#order-cart .customer-info-toggle{
+  display:block;width:100%;border:0;border-radius:14px;padding:18px 16px;
+  background:#dff0ff;color:#123a72;font-weight:900;font-size:18px;
+  text-align:center;cursor:pointer;
+}
+#order-cart .customer-info-toggle:after{content:none!important}
+#order-cart .order-customer-outer-body{padding:12px}
+#order-cart .order-customer-inner{border:0;border-radius:0;background:transparent;margin:0}
+#order-cart .order-customer-fields{padding:12px}
+#order-cart .customer-info-toggle[aria-expanded="true"]{border-radius:14px 14px 0 0}
+</style>
+
+<script id="customer-info-direct-open-script">
+(function(){
+  function initCustomerInfoDirectOpen(){
+    var toggle=document.getElementById('os-customer-toggle');
+    var body=document.getElementById('os-customer-outer-body');
+    if(!toggle||!body||toggle.dataset.directOpenReady==='1')return;
+    toggle.dataset.directOpenReady='1';
+    toggle.setAttribute('aria-expanded','false');
+    toggle.addEventListener('click',function(){
+      var isOpen=body.style.display!=='none';
+      body.style.display=isOpen?'none':'block';
+      toggle.setAttribute('aria-expanded',isOpen?'false':'true');
+      if(!isOpen) setTimeout(function(){body.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCustomerInfoDirectOpen);
+  else initCustomerInfoDirectOpen();
+})();
+</script>
 </body></html>
 <style>
 /* Final fix: keep the hero visual visible even when index.html is opened locally. */
