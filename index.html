@@ -184,7 +184,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <details class="order-customer-outer" id="os-customer-outer">
 <summary>أكد معلومات طلبك 👇🏻</summary>
 <div class="order-customer-outer-body">
-<details class="order-customer-inner" id="os-customer-inner">
+<details class="order-customer-inner" id="os-customer-inner" open>
 <summary>📝 معلومات الطلب لمندوب التوصيل</summary>
 <div class="order-customer-fields">
 <p class="customer-help">أدخل المعلومات اللازمة لتوصيل طلبك والتواصل معك.</p>
@@ -307,7 +307,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    selected.forEach(p=>cart.push({grade,subject:isTawjihi?chosenSubjects.join('، '):'',subjects:isTawjihi?[...chosenSubjects]:[],pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
    $('os-note').textContent='تمت إضافة الاختيار إلى السلة';
    $('os-more-dropdown').style.display='block';
-   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=false; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
+   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=true; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
    document.getElementById('os-cart-step').scrollIntoView({behavior:'smooth',block:'center'});
  });
  $('os-more').addEventListener('click',()=>{
