@@ -847,6 +847,20 @@ body.owner-admin-mode #admin-login,body.owner-admin-mode #admin-panel{display:no
   else initCustomerInfoDirectOpen();
 })();
 </script>
+
+<style id="preview-home-spacing-fix">
+/* Preview-only: remove the welcome badge and close the gap before grade/package selection. */
+.heroGrid>.panel:after{content:none!important;display:none!important}
+@media(max-width:650px){
+ .hero{padding:0!important;margin:0!important;min-height:0!important}
+ .heroGrid{gap:0!important;margin:0 auto!important}
+ .heroGrid>.panel{min-height:110px!important;height:110px!important}
+ .heroGrid>.panel:before{inset:0!important}
+ .heroGrid>.panel:after{display:none!important;content:none!important}
+ #order-cart{padding-top:10px!important;margin-top:0!important}
+ #order-cart>div{margin-top:0!important}
+}
+</style>
 </body></html>
 <style>
 /* Final fix: keep the hero visual visible even when index.html is opened locally. */
