@@ -886,3 +886,13 @@ body.owner-admin-mode #admin-login,body.owner-admin-mode #admin-panel{display:no
 <style id="preview-hero-gap-fix">
 @media(max-width:700px){.hero{padding-bottom:0!important}.heroGrid{gap:0!important}#order-cart{padding-top:12px!important}}
 </style>
+
+<style id="preview-order-alignment-fix">
+@media(max-width:750px){
+ #order-cart{padding-top:8px!important;padding-inline:18px!important;}
+ #order-cart .order-head{display:none!important;}
+ #order-cart .order-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;margin:0 auto!important;}
+ #order-cart .order-layout > .order-card,#order-cart .order-layout > .cart-card{width:100%!important;max-width:none!important;margin-inline:auto!important;}
+ #order-cart .order-layout > .order-card{margin-top:0!important;}
+}
+</style>
