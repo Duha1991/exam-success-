@@ -152,7 +152,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <option value="">اختر الصف</option>
 <option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option><option>الصف الرابع</option>
 <option>الصف الخامس</option><option>الصف السادس</option><option>الصف السابع</option><option>الصف الثامن</option>
-<option>الصف التاسع</option><option>الصف العاشر</option><option>الأول الثانوي (توجيهي 2010)</option><option>الثاني الثانوي (توجيهي 2009)</option><option>بيتك BETC 2009</option><option>الأول الثانوي (تكميلي)</option><option>الثاني الثانوي (تكميلي) منهاج جديد</option><option>بيتك BETC (تكميلي)</option>
+<option>الصف التاسع</option><option>الصف العاشر</option><option>الأول الثانوي (توجيهي 2010)</option><option>الثاني الثانوي (توجيهي 2009)</option><option>بيتك BETC 2009</option><option>الأول الثانوي (تكميلي)</option><option>الثاني الثانوي (تكميلي) منهاج جديد</option><option>الثاني الثانوي (تكميلي) منهاج قديم</option><option>بيتك BETC (تكميلي)</option>
 </select>
 <div class="tawjihi-subject-step dropdown-step" id="os-subject-step" style="display:none">
 <div class="subject-heading"><span class="field-label" style="margin:0">اختر المواد</span><span class="subject-count" id="os-subject-count">0 مواد محددة</span></div>
@@ -160,12 +160,12 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <details class="subject-dropdown" id="os-subject-dropdown" open><summary>قائمة المواد — اختر 4 مواد</summary><div class="subject-grid" id="os-subjects"></div></details>
 <div id="os-tawjihi-success" style="display:none;text-align:center;font-weight:800;color:#166534;background:#dcfce7;border-radius:12px;padding:10px;margin-top:10px">تم اختيار المواد يمكنك الآن اختيار الباقة</div>
 </div>
-<div class="dropdown-step" id="os-package-step" style="display:none">
+<div id="os-manual-step" style="display:none;margin:12px 0"><label class="field-label" for="os-manual-subjects">اكتب المواد المطلوبة</label><textarea id="os-manual-subjects" maxlength="500" rows="3" placeholder="مثال: رياضيات، فيزياء" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit"></textarea></div><div class="dropdown-step" id="os-package-step" style="display:none">
 <div class="package-heading"><span class="field-label">الباقة</span><span>اختر باقة أو أكثر</span></div>
 <div class="package-grid" id="os-packages">
 <button class="os-pack package-card normal" data-name="الباقة العادية" data-price="3.5" type="button"><span class="pack-emoji">🟢</span><b>العادية</b><small>خيار اقتصادي</small><strong>3.50 د.أ</strong></button>
-<button class="os-pack package-card save" data-name="باقة التوفير" data-price="4.5" type="button"><span class="pack-emoji">🔵</span><b>التوفير</b><small>الأكثر اختيارًا</small><strong>4.50 د.أ</strong></button>
-<button class="os-pack package-card super" data-name="باقة السوبر" data-price="5.5" type="button"><span class="pack-emoji">🟣</span><b>السوبر</b><small>لخيارات أكثر</small><strong>5.50 د.أ</strong></button>
+<button class="os-pack package-card save" data-name="باقة التوفير" data-price="5.5" type="button"><span class="pack-emoji">🔵</span><b>التوفير</b><small>الأكثر اختيارًا</small><strong>5.50 د.أ</strong></button>
+<button class="os-pack package-card super" data-name="باقة السوبر" data-price="7.5" type="button"><span class="pack-emoji">🟣</span><b>السوبر</b><small>لخيارات أكثر</small><strong>7.50 د.أ</strong></button>
 </div>
 </div><div class="cart-card" id="os-cart-step" style="display:none">
 <div class="cart-top"><div><span class="cart-mini">طلبك</span><h3>🛍️ سلة الطلب</h3></div><button id="os-clear" type="button">مسح الكل</button></div>
@@ -232,6 +232,14 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  const cart=[];
  let selected=[];
  const $=id=>document.getElementById(id);
+ const manualGrade='الثاني الثانوي (تكميلي) منهاج قديم';
+ const suppPrices={normal:4.5,save:6.5,super:8.5};
+ const regularPrices={normal:3.5,save:5.5,super:7.5};
+ const isSupplementary=()=> $('os-grade').value.includes('(تكميلي)');
+ const packagePrice=b=>isSupplementary()?suppPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super']:regularPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super'];
+ const refreshPrices=()=>document.querySelectorAll('.os-pack').forEach(b=>{const t=b.querySelector('strong'),v=packagePrice(b).toFixed(2)+' د.أ';if(t&&t.textContent!==v)t.textContent=v;});
+ new MutationObserver(refreshPrices).observe($('os-packages'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-price']});
+ const escapeSubject=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const packageQtyControls=new Map();
  document.querySelectorAll('.os-pack').forEach(b=>{
    const key=b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';
@@ -293,19 +301,21 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  const customerStep=$('os-customer-step');
  customerStep.parentNode.insertBefore(addWrap,$('os-cart-step'));
  addWrap.style.display='none';
- document.querySelectorAll('.os-pack').forEach(b=>b.addEventListener('click',()=>{const k=b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';const i=selected.findIndex(x=>x.key===k),control=packageQtyControls.get(k);if(i>=0){selected.splice(i,1);b.classList.remove('selected');if(control){control.qty.style.display='none';control.qty.value='1'}}else{selected.push({name:b.dataset.name,price:Number(b.dataset.price),key:k,quantity:Math.max(1,Math.min(40,Number(control?.qty.value)||1))});b.classList.add('selected');if(control)control.qty.style.display='block'}const hasSelection=selected.length>0;addWrap.style.display=hasSelection?'block':'none';if(hasSelection)setTimeout(()=>addWrap.scrollIntoView({behavior:'smooth',block:'center'}),80);}));
- $('os-grade').addEventListener('change',()=>{const grade=$('os-grade').value,hasGrade=!!grade,isTawjihi=!!secondarySubjectConfig(grade);renderTawjihiSubjects(grade);$('os-subject-step').style.display=(hasGrade&&isTawjihi)?'block':'none';$('os-package-step').style.display='none';$('os-tawjihi-success').style.display='none';$('os-customer-step').style.display='none';addWrap.style.display='none';selected=[];document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'});if($('os-subject-count'))$('os-subject-count').textContent='0 مواد محددة';if(!hasGrade){$('os-note').textContent=''}else if(isTawjihi){setTimeout(()=>$('os-subject-step').scrollIntoView({behavior:'smooth',block:'center'}),80)}else{$('os-package-step').style.display='block';setTimeout(()=>$('os-package-step').scrollIntoView({behavior:'smooth',block:'center'}),80);}});
+ document.querySelectorAll('.os-pack').forEach(b=>b.addEventListener('click',()=>{const k=b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';const i=selected.findIndex(x=>x.key===k),control=packageQtyControls.get(k);if(i>=0){selected.splice(i,1);b.classList.remove('selected');if(control){control.qty.style.display='none';control.qty.value='1'}}else{selected.push({name:b.dataset.name,price:packagePrice(b),key:k,quantity:Math.max(1,Math.min(40,Number(control?.qty.value)||1))});b.classList.add('selected');if(control)control.qty.style.display='block'}const hasSelection=selected.length>0;addWrap.style.display=hasSelection?'block':'none';if(hasSelection)setTimeout(()=>addWrap.scrollIntoView({behavior:'smooth',block:'center'}),80);}));
+ $('os-grade').addEventListener('change',()=>{const grade=$('os-grade').value,hasGrade=!!grade,isTawjihi=!!secondarySubjectConfig(grade);$('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices();renderTawjihiSubjects(grade);$('os-subject-step').style.display=(hasGrade&&isTawjihi)?'block':'none';$('os-package-step').style.display='none';$('os-tawjihi-success').style.display='none';$('os-customer-step').style.display='none';addWrap.style.display='none';selected=[];document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'});if($('os-subject-count'))$('os-subject-count').textContent='0 مواد محددة';if(!hasGrade){$('os-note').textContent=''}else if(grade===manualGrade){$('os-manual-step').style.display='block';}else if(isTawjihi){setTimeout(()=>$('os-subject-step').scrollIntoView({behavior:'smooth',block:'center'}),80)}else{$('os-package-step').style.display='block';setTimeout(()=>$('os-package-step').scrollIntoView({behavior:'smooth',block:'center'}),80);}});
+ $('os-manual-subjects').addEventListener('input',()=>{const ok=!!$('os-manual-subjects').value.trim();$('os-package-step').style.display=ok?'block':'none';if(!ok){selected=[];addWrap.style.display='none';document.querySelectorAll('.os-pack').forEach(b=>b.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});}});
  $('os-add').addEventListener('click',()=>{
    const grade=$('os-grade').value;
    if(!grade){$('os-note').textContent='اختر الصف أولًا';return}
    const subjectConfig=secondarySubjectConfig(grade),isTawjihi=!!subjectConfig;
    const chosenSubjects=isTawjihi?[...document.querySelectorAll('#os-subjects input:checked')].map(x=>x.value):[''];
    if(isTawjihi&&(chosenSubjects.length<1||chosenSubjects.length>subjectConfig.max)){$('os-note').textContent=`اختر مادة واحدة على الأقل وبحد أقصى ${subjectConfig.max} مواد لهذا الصف`;return}
+   const manual=grade===manualGrade?$('os-manual-subjects').value.trim():'';if(grade===manualGrade&&!manual){$('os-note').textContent='اكتب المواد المطلوبة أولًا';return;}
    if(!selected.length){$('os-note').textContent='اختر باقة واحدة على الأقل';return}
-   selected.forEach(p=>cart.push({grade,subject:isTawjihi?chosenSubjects.join('، '):'',subjects:isTawjihi?[...chosenSubjects]:[],pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
+   selected.forEach(p=>cart.push({grade,subject:manual||(isTawjihi?chosenSubjects.join('، '):''),subjects:manual?[manual]:(isTawjihi?[...chosenSubjects]:[]),pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
    $('os-note').textContent='تمت إضافة الاختيار إلى السلة';
    $('os-more-dropdown').style.display='block';
-   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=true; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
+   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; $('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices(); $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=true; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
    document.getElementById('os-cart-step').scrollIntoView({behavior:'smooth',block:'center'});
  });
  $('os-more').addEventListener('click',()=>{
@@ -319,7 +329,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    $('os-cart-step').style.display=cart.length?'block':'none';
    $('os-more-dropdown').style.display=cart.length?'block':'none';
    if(!cart.length){box.innerHTML='<p style="opacity:.8">لم تتم إضافة أي طلب بعد.</p>'}
-   else box.innerHTML=cart.map((x,i)=>{const qty=Math.max(1,Number(x.quantity)||1),lineTotal=x.price*qty;return `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;gap:8px"><span>${x.grade}${(/^الصف (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر)$/.test(x.grade) || ['الأول الثانوي (توجيهي 2010)','بيتك BETC 2009'].includes(x.grade))?'<br><small>(جميع المواد + الإجابات النموذجية)</small>':''}${x.subject?`<br><small>📚 ${x.subject}</small>`:''}<br><small>${x.pack}</small><br><small>الكمية: ${qty} × ${x.price.toFixed(2)} د.أ</small></span><span><b>${lineTotal.toFixed(2)} د.أ</b><br><button onclick="removeOrderItem(${i})" style="background:none;border:0;color:#fecaca;cursor:pointer">حذف</button></span></div>`}).join('');
+   else box.innerHTML=cart.map((x,i)=>{const qty=Math.max(1,Number(x.quantity)||1),lineTotal=x.price*qty;return `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;gap:8px"><span>${x.grade}${(/^الصف (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر)$/.test(x.grade) || ['الأول الثانوي (توجيهي 2010)','بيتك BETC 2009'].includes(x.grade))?'<br><small>(جميع المواد + الإجابات النموذجية)</small>':''}${x.subject?`<br><small>📚 ${escapeSubject(x.subject)}</small>`:''}<br><small>${x.pack}</small><br><small>الكمية: ${qty} × ${x.price.toFixed(2)} د.أ</small></span><span><b>${lineTotal.toFixed(2)} د.أ</b><br><button onclick="removeOrderItem(${i})" style="background:none;border:0;color:#fecaca;cursor:pointer">حذف</button></span></div>`}).join('');
    const cfg=window.examNajahPricing||JSON.parse(localStorage.getItem('examNajahPrices')||'{"normal":3.5,"save":4.5,"super":5.5,"delivery":1,"discount":1}'); const sub=cart.reduce((a,x)=>a+x.price*Math.max(1,Number(x.quantity)||1),0), delivery=cart.length?Number(cfg.delivery??1):0, p=promo(), bulkDiscount=p.bulk?Number(cfg.discount??1):0;
    $('os-sub').textContent=sub.toFixed(2)+' د.أ'; $('os-delivery').textContent=delivery.toFixed(2)+' د.أ'; $('os-discount').textContent='-'+bulkDiscount.toFixed(2)+' د.أ'; $('os-total').textContent=Math.max(0,sub+delivery-bulkDiscount).toFixed(2)+' د.أ';
    $('os-discount-row').style.display=p.bulk?'flex':'none';
@@ -885,4 +895,14 @@ body.owner-admin-mode #admin-login,body.owner-admin-mode #admin-panel{display:no
 <style id="hero-image-cache-first-paint-fix">/* Do not flash the embedded legacy hero image before the latest image is fetched from the API. The live image sync script applies the current image afterward. */.heroGrid>.panel:before{background-image:none!important}</style>
 <style id="preview-hero-gap-fix">
 @media(max-width:700px){.hero{padding-bottom:0!important}.heroGrid{gap:0!important}#order-cart{padding-top:12px!important}}
+</style>
+
+<style id="preview-order-alignment-fix">
+@media(max-width:750px){
+ #order-cart{padding-top:8px!important;padding-inline:18px!important;}
+ #order-cart .order-head{display:none!important;}
+ #order-cart .order-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;margin:0 auto!important;}
+ #order-cart .order-layout > .order-card,#order-cart .order-layout > .cart-card{width:100%!important;max-width:none!important;margin-inline:auto!important;}
+ #order-cart .order-layout > .order-card{margin-top:0!important;}
+}
 </style>
