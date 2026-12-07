@@ -164,8 +164,8 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <div class="package-heading"><span class="field-label">الباقة</span><span>اختر باقة أو أكثر</span></div>
 <div class="package-grid" id="os-packages">
 <button class="os-pack package-card normal" data-name="الباقة العادية" data-price="3.5" type="button"><span class="pack-emoji">🟢</span><b>العادية</b><small>خيار اقتصادي</small><strong>3.50 د.أ</strong></button>
-<button class="os-pack package-card save" data-name="باقة التوفير" data-price="4.5" type="button"><span class="pack-emoji">🔵</span><b>التوفير</b><small>الأكثر اختيارًا</small><strong>4.50 د.أ</strong></button>
-<button class="os-pack package-card super" data-name="باقة السوبر" data-price="5.5" type="button"><span class="pack-emoji">🟣</span><b>السوبر</b><small>لخيارات أكثر</small><strong>5.50 د.أ</strong></button>
+<button class="os-pack package-card save" data-name="باقة التوفير" data-price="5.5" type="button"><span class="pack-emoji">🔵</span><b>التوفير</b><small>الأكثر اختيارًا</small><strong>5.50 د.أ</strong></button>
+<button class="os-pack package-card super" data-name="باقة السوبر" data-price="7.5" type="button"><span class="pack-emoji">🟣</span><b>السوبر</b><small>لخيارات أكثر</small><strong>7.50 د.أ</strong></button>
 </div>
 </div><div class="cart-card" id="os-cart-step" style="display:none">
 <div class="cart-top"><div><span class="cart-mini">طلبك</span><h3>🛍️ سلة الطلب</h3></div><button id="os-clear" type="button">مسح الكل</button></div>
@@ -234,8 +234,9 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  const $=id=>document.getElementById(id);
  const manualGrade='الثاني الثانوي (تكميلي) منهاج قديم';
  const suppPrices={normal:4.5,save:6.5,super:8.5};
+ const regularPrices={normal:3.5,save:5.5,super:7.5};
  const isSupplementary=()=> $('os-grade').value.includes('(تكميلي)');
- const packagePrice=b=>isSupplementary()?suppPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super']:Number(b.dataset.price);
+ const packagePrice=b=>isSupplementary()?suppPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super']:regularPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super'];
  const refreshPrices=()=>document.querySelectorAll('.os-pack').forEach(b=>{const t=b.querySelector('strong'),v=packagePrice(b).toFixed(2)+' د.أ';if(t&&t.textContent!==v)t.textContent=v;});
  new MutationObserver(refreshPrices).observe($('os-packages'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-price']});
  const escapeSubject=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
