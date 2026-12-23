@@ -28,6 +28,7 @@ async function siteEditor(c){
  c.innerHTML='<div class="title"><h2>محرر الموقع الكامل 🧩</h2><p class="muted">اختاري أي عنصر من المعاينة وعدّلي نصه أو رابطه أو صورته أو اخفيه. احفظي التعديلات كمسودة أولًا، ثم انشريها للموقع فقط عندما تتأكدي منها.</p></div>'+
  '<div class="notice"><b>الوضع الآمن:</b> المعاينة لا ترسل طلبات ولا تسجّل زيارة. حفظ المسودة لا يغيّر الموقع العام. <button class="primary" id="cmsPublish" style="margin-right:10px">نشر المسودة على الموقع</button><button class="soft" id="cmsDiscard">حذف المسودة</button></div>'+
  '<div class="cmsToggle card"><input id="cmsBackupVisible" type="checkbox"><div><b>إظهار خانة رقم الهاتف الاحتياطي</b><div class="muted">اتركيه مغلقًا لإخفاء الخانة من نموذج الطلب وعدم استخدامها.</div></div><button class="primary" id="cmsSaveOrder" style="margin-right:auto">حفظ إعداد الطلب كمسودة</button></div>'+
+ '<div class="card section" id="cmsGallery"><h3>معرض صور الامتحانات</h3><p class="muted">أضيفي صورة أو رابطًا لكل صفحة. تظهر الصور في المعاينة على شكل دفتر. تُحفظ هنا كمسودة فقط.</p><div class="grid2"><label class="field"><span>عنوان الصفحة (اختياري)</span><input id="galleryTitle" maxlength="100" placeholder="مثال: الصف السادس – الرياضيات"></label><label class="field"><span>رابط الصورة</span><input id="galleryUrl" type="url" placeholder="https://..."></label><label class="field"><span>أو اختاري صورًا من جهازك</span><input type="file" id="galleryFiles" accept="image/jpeg,image/png,image/webp" multiple></label><div style="align-self:end"><button class="primary" id="galleryAdd">إضافة إلى المعرض</button></div></div><div id="galleryStatus" class="muted" role="status"></div><div id="galleryList" style="margin-top:12px"></div></div>'+
  '<div class="cmsLayout"><div class="cmsPreviewWrap"><div class="toolbar"><button class="primary" id="cmsPick">اختيار عنصر من الموقع</button><button class="soft" id="cmsReload">تحديث المعاينة</button><span id="cmsStatus" class="muted">اضغطي "اختيار عنصر" ثم اضغطي على النص أو الزر داخل الموقع.</span></div><iframe id="cmsFrame" class="cmsPreview" src="/?cmsPreview=1"></iframe></div>'+
  '<div class="card cmsPanel"><h3>العنصر المحدد</h3><div id="cmsEmpty" class="cmsHint">لم يتم اختيار عنصر بعد.</div><div id="cmsEditor" class="hidden">'+
  '<div class="cmsSelected" id="cmsSelector"></div>'+
@@ -45,11 +46,48 @@ async function siteEditor(c){
    const j=await r.json();site=j.content||{};
    try{const draft=JSON.parse(localStorage.getItem('examNajahCmsDraft')||'null');if(draft)site.cms=draft}catch(e){}
    site.cms=site.cms||{};site.cms.orderForm=site.cms.orderForm||{};site.cms.overrides=Array.isArray(site.cms.overrides)?site.cms.overrides:[];site.cms.blocks=Array.isArray(site.cms.blocks)?site.cms.blocks:[];
-   $('#cmsBackupVisible').checked=site.cms.orderForm.backupPhoneVisible===true;renderSaved();
+   $('#cmsBackupVisible').checked=site.cms.orderForm.backupPhoneVisible===true;renderSaved();renderGallery();
  }
  async function saveSite(){
    localStorage.setItem('examNajahCmsDraft',JSON.stringify(site.cms||{}));
  }
+ function galleryItems(){return Array.isArray(site.cms?.gallery)?site.cms.gallery:[]}
+ function renderGallery(){
+   const list=$('#galleryList');list.textContent='';
+   const items=galleryItems();if(!items.length){list.innerHTML='<p class="muted">لا توجد صور في المعرض حاليًا.</p>';return}
+   items.forEach((item,i)=>{
+    const row=document.createElement('div');row.className='item';row.style.flexWrap='wrap';
+    const img=document.createElement('img');img.alt='معاينة صفحة '+(i+1);img.src=item.src;img.style.cssText='width:60px;height:78px;object-fit:contain;background:#f5f8fc;border:1px solid #dbe5ef;border-radius:6px';
+    const label=document.createElement('div');label.style.flex='1';label.textContent=(i+1)+' - '+(item.title||'صورة امتحان');
+    const buttons=document.createElement('div');buttons.className='actions';
+    for(const [name,step] of [['↑',-1],['↓',1],['حذف',0]]){const b=document.createElement('button');b.type='button';b.className=step?'mini':'danger';b.textContent=name;b.disabled=step!==0&&(i+step<0||i+step>=items.length);b.onclick=async()=>{const copy=items.slice();if(step===0)copy.splice(i,1);else [copy[i],copy[i+step]]=[copy[i+step],copy[i]];await saveGallery(copy)};buttons.appendChild(b)}
+    row.append(img,label,buttons);list.appendChild(row);
+   });
+ }
+ async function saveGallery(items){
+   const old=galleryItems();site.cms.gallery=items;
+   try{await saveSite();renderGallery();reloadFrame();$('#galleryStatus').textContent='تم حفظ صور المعرض كمسودة ✓';return true}
+   catch(e){site.cms.gallery=old;$('#galleryStatus').textContent='تعذر الحفظ: قد تكون مساحة التخزين غير كافية.';return false}
+ }
+ async function imageData(file){
+   const bmp=await createImageBitmap(file),scale=Math.min(1,1100/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');
+   cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);bmp.close();
+   let q=.78,src=cv.toDataURL('image/jpeg',q);while(src.length>260000&&q>.35){q-=.1;src=cv.toDataURL('image/jpeg',q)}
+   if(src.length>300000)throw Error('الصورة كبيرة جدًا، اختاري صورة أصغر أو رابطًا للصورة.');return src;
+ }
+ $('#galleryAdd').onclick=async()=>{
+   if(!site.cms){$('#galleryStatus').textContent='انتظري حتى يكتمل تحميل المحرر.';return}
+   const btn=$('#galleryAdd'),files=[...$('#galleryFiles').files],url=$('#galleryUrl').value.trim(),title=$('#galleryTitle').value.trim(),items=galleryItems().slice();
+   if(!url&&!files.length){$('#galleryStatus').textContent='اختاري صورة أو أدخلي رابط الصورة أولًا.';return}
+   if(items.length+files.length+(url?1:0)>12){$('#galleryStatus').textContent='يمكن إضافة 12 صورة في المعرض حاليًا.';return}
+   btn.disabled=true;
+   try{
+    if(url){if(!/^https?:\/\//i.test(url))throw Error('اكتبي رابط صورة يبدأ بـ https://');items.push({src:url,title})}
+    for(const f of files){if(!/^image\/(jpeg|png|webp)$/i.test(f.type))throw Error('اختاري صور JPEG أو PNG أو WEBP.');items.push({src:await imageData(f),title:files.length===1?title:''})}
+    if(await saveGallery(items)){$('#galleryTitle').value='';$('#galleryUrl').value='';$('#galleryFiles').value=''}
+   }catch(e){$('#galleryStatus').textContent=e.message}finally{btn.disabled=false}
+ };
+ if(location.hostname==='exam-success-pr15-test.onrender.com'){const publish=$('#cmsPublish');publish.disabled=true;publish.textContent='النشر الرسمي غير متاح من المعاينة';}
  function setStatus(t,ok=true){$('#cmsStatus').textContent=t;$('#cmsStatus').className=ok?'ok':'error';}
  $('#cmsSaveOrder').onclick=async()=>{try{site.cms.orderForm.backupPhoneVisible=$('#cmsBackupVisible').checked;await saveSite();setStatus('تم حفظ إعداد نموذج الطلب كمسودة ✓');reloadFrame()}catch(e){setStatus(e.message,false)}};
  $('#cmsPublish').onclick=async()=>{if(!confirm('نشر المسودة الآن على الموقع العام؟'))return;try{const r=await fetch(API+'/api/site-content?publishCms='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('تعذر قراءة أحدث محتوى');const j=await r.json(),latest=j.content||{};latest.cms=site.cms||{};await api('/api/site-content',{method:'PUT',body:JSON.stringify({content:latest})});localStorage.removeItem('examNajahCmsDraft');site=latest;setStatus('تم نشر المسودة على الموقع ✓');reloadFrame()}catch(e){setStatus(e.message,false)}};
