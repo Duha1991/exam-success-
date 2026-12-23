@@ -139,13 +139,16 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <main id="home">
 <section class="hero"><div class="wrap heroGrid"><div aria-label="صورة طلابية" class="panel"></div></div></section>
 <section id="exam-gallery" dir="rtl" aria-labelledby="exam-gallery-title">
- <div class="exam-gallery-inner"><h2 id="exam-gallery-title">معرض الامتحانات</h2>
- <p class="exam-gallery-sub">تصفّح نماذج الامتحانات بتقليب الصفحات يمينًا ويسارًا.</p>
- <div class="exam-book" id="exam-book" tabindex="0" aria-label="معرض صور الامتحانات، استخدم الأسهم للتقليب">
-  <div class="exam-book-page" id="exam-book-page"><img id="exam-gallery-image" alt="" hidden><div id="exam-gallery-empty" class="exam-gallery-empty"><span aria-hidden="true">📄</span><b>ستُضاف نماذج الامتحانات هنا قريبًا</b></div></div>
+ <div class="exam-gallery-inner">
+  <h2 id="exam-gallery-title">معرض نماذج الامتحانات</h2>
+  <div class="exam-carousel" role="region" aria-roledescription="معرض صور" aria-label="نماذج الامتحانات، اسحب يمينًا أو يسارًا أو استخدم الأسهم">
+   <div id="exam-gallery-track" class="exam-gallery-track" tabindex="0" aria-label="صور نماذج الامتحانات"></div>
+   <button type="button" id="exam-gallery-prev" class="exam-gallery-arrow exam-gallery-prev" aria-label="الصورة السابقة">›</button>
+   <button type="button" id="exam-gallery-next" class="exam-gallery-arrow exam-gallery-next" aria-label="الصورة التالية">‹</button>
+  </div>
+  <div id="exam-gallery-dots" class="exam-gallery-dots" aria-label="اختيار صورة"></div>
+  <div id="exam-gallery-count" aria-live="polite">1 / 10</div>
  </div>
- <div class="exam-gallery-nav"><button type="button" id="exam-gallery-prev" aria-label="الصفحة السابقة" disabled>→ السابقة</button><span id="exam-gallery-count" aria-live="polite">0 / 0</span><button type="button" id="exam-gallery-next" aria-label="الصفحة التالية" disabled>التالية ←</button></div>
- <p id="exam-gallery-caption" aria-live="polite"></p></div>
 </section>
 <section class="order-modern" dir="rtl" id="order-cart" style="padding:54px 16px;background:linear-gradient(180deg,#f8fbff 0%,#f5f8fc 100%)">
 <div style="max-width:1100px;margin:auto">
@@ -398,69 +401,105 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 .os-cart-item-head>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .os-cart-item-total{text-align:left;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .os-cart-item-total button{border:0;background:transparent;color:#dc4141;cursor:pointer;font:inherit;font-size:13px;font-weight:700;padding:5px 0}
-#exam-gallery{padding:22px 14px 26px;background:#f5fbff;color:#123a72}
-.exam-gallery-inner{max-width:700px;margin:auto;text-align:center}
-.exam-gallery-inner h2{margin:0;font-size:25px;font-weight:900;color:#123a72}
-.exam-gallery-sub{margin:6px 0 16px;color:#527092;font-size:14px}
-.exam-book{max-width:430px;margin:0 auto;border-radius:8px 19px 19px 8px;padding:10px 16px 10px 10px;background:#123a72;box-shadow:0 12px 28px #123a7226;perspective:1100px;touch-action:pan-y;position:relative}
-.exam-book::after{content:"";position:absolute;right:5px;top:12px;bottom:12px;width:7px;border-radius:8px;background:linear-gradient(90deg,#6f91b6,#143e76);pointer-events:none}
-.exam-book-page{aspect-ratio:3/4;display:grid;place-items:center;background:#fff;border-radius:4px 12px 12px 4px;box-shadow:-4px 3px 0 #dce7f2,-7px 6px 0 #a9bcd2;overflow:hidden;transform-origin:right center;position:relative;min-height:215px}
-.exam-book-page img{width:100%;height:100%;object-fit:contain;background:#fff;max-height:100%}
-.exam-book-page img[hidden],.exam-gallery-empty[hidden]{display:none}
-.exam-gallery-empty{padding:22px;display:grid;place-items:center;gap:8px;color:#6484a6;font-size:15px}
-.exam-gallery-empty span{font-size:42px}
-.exam-book-page.turn-next{animation:exam-turn-next .38s ease-out}.exam-book-page.turn-prev{animation:exam-turn-prev .38s ease-out}
-@keyframes exam-turn-next{0%{transform:rotateY(-72deg);opacity:.45}100%{transform:rotateY(0);opacity:1}}
-@keyframes exam-turn-prev{0%{transform:rotateY(72deg);opacity:.45}100%{transform:rotateY(0);opacity:1}}
-.exam-gallery-nav{display:flex;max-width:430px;justify-content:space-between;align-items:center;gap:10px;margin:18px auto 0}
-.exam-gallery-nav button{border:1px solid #b8d7f4;border-radius:12px;color:#174b83;background:#fff;padding:9px 13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.exam-gallery-nav button:disabled{opacity:.42;cursor:default}
-#exam-gallery-count{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
-#exam-gallery-caption{font-size:13px;color:#526e8d;margin:8px 0 0;min-height:18px}
-@media(max-width:480px){.os-materials-preview,.os-cart-materials{padding:9px;gap:7px}.os-materials-preview b,.os-cart-materials b,.os-materials-preview span,.os-cart-materials span{font-size:12px}.exam-book{max-width:330px}.exam-gallery-nav{max-width:330px}}
-@media(prefers-reduced-motion:reduce){.exam-book-page.turn-next,.exam-book-page.turn-prev{animation:none}}
-/* Compact gallery immediately after the homepage image. */
-#exam-gallery{padding:12px 10px 14px!important;margin:0!important;background:#f5fbff}
-#exam-gallery .exam-gallery-inner{max-width:420px}
-#exam-gallery-title{font-size:19px;margin:0}
-#exam-gallery .exam-gallery-sub{font-size:12px;line-height:1.5;margin:4px 0 9px}
-#exam-gallery .exam-book{box-sizing:border-box;width:100%;max-width:220px;padding:6px 11px 6px 6px;border-radius:6px 13px 13px 6px}
-#exam-gallery .exam-book::after{width:5px;right:3px;top:8px;bottom:8px}
-#exam-gallery .exam-book-page{min-height:0}
-#exam-gallery .exam-gallery-empty{padding:10px;gap:5px;font-size:12px}
-#exam-gallery .exam-gallery-empty span{font-size:28px}
-#exam-gallery .exam-gallery-nav{max-width:240px;gap:5px;margin:10px auto 0}
-#exam-gallery .exam-gallery-nav button{padding:5px 8px;font-size:12px;border-radius:8px}
-#exam-gallery-count{font-size:12px}
-#exam-gallery-caption{font-size:12px;margin:4px 0 0;min-height:0}
-#exam-gallery-caption:empty{display:none}
-@media(max-width:600px){#exam-gallery .exam-book{max-width:168px}#exam-gallery .exam-gallery-nav{max-width:220px}}
-
+#exam-gallery{padding:12px 8px 10px!important;margin:0!important;background:#f5fbff;color:#123a72}
+.exam-gallery-inner{max-width:520px;margin:auto;text-align:center}
+#exam-gallery-title{margin:0;font-size:19px;font-weight:900;color:#123a72}
+.exam-carousel{position:relative;max-width:416px;margin:auto}
+.exam-gallery-track{--slide-width:180px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;direction:rtl;overscroll-behavior-x:contain;touch-action:auto;box-sizing:border-box;padding-block:17px 16px;cursor:grab;user-select:none}
+.exam-gallery-track::-webkit-scrollbar{display:none}
+.exam-gallery-track::before,.exam-gallery-track::after{content:"";flex:0 0 calc((100% - var(--slide-width))/2)}
+.exam-gallery-track.is-dragging{scroll-snap-type:none;cursor:grabbing}
+.exam-gallery-slide{flex:0 0 var(--slide-width);min-width:0;scroll-snap-align:center;position:relative;padding-inline:7px;box-sizing:border-box;display:flex;align-items:stretch}
+.exam-gallery-card{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;transform:scale(var(--card-scale,.85));opacity:var(--card-opacity,.68);transform-origin:center center;transition:transform .14s ease-out,opacity .14s ease-out;cursor:pointer}
+.exam-gallery-slide.is-active .exam-gallery-paper{box-shadow:0 5px 15px #173b7336;border-color:#b5d2ed}
+.exam-gallery-paper{width:100%;aspect-ratio:3/4;border:1px solid #d6e3ef;background:#fff;border-radius:10px;box-shadow:0 2px 7px #173b731a;overflow:hidden;position:relative;box-sizing:border-box}
+.exam-gallery-paper img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.exam-gallery-paper img[hidden],.exam-gallery-placeholder[hidden]{display:none}
+.exam-gallery-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;justify-content:center;align-items:center;padding:10px;color:#6b819c;font-size:11px;background:linear-gradient(150deg,#fff,#f1f6fb)}
+.exam-gallery-placeholder svg{width:36px;height:44px;color:#9bb7d4}
+.exam-gallery-label{width:100%;min-height:18px;line-height:18px;font-size:12px;font-weight:800;color:#123a72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-gallery-arrow{position:absolute;top:45%;transform:translateY(-50%);z-index:3;width:33px;height:33px;padding:0;border:1px solid #bed6ec;background:#fffffff2;color:#164b87;border-radius:50%;font:700 27px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px #123a721a}
+.exam-gallery-prev{right:4px}.exam-gallery-next{left:4px}.exam-gallery-arrow:disabled{opacity:.35;cursor:default}
+.exam-gallery-dots{display:flex;justify-content:center;align-items:center;gap:0;direction:rtl;margin:0 auto;width:max-content;max-width:100%}
+.exam-gallery-dot{display:grid;place-items:center;width:22px;height:24px;padding:0;border:0;background:transparent;cursor:pointer}
+.exam-gallery-dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#b6c9de;transition:background .18s,width .18s}
+.exam-gallery-dot[aria-current="true"]::after{width:16px;background:#1677f2;border-radius:8px}
+#exam-gallery-count{font-size:11px;line-height:15px;color:#547194;font-weight:700;direction:ltr}
+.exam-gallery-track:focus-visible,.exam-gallery-arrow:focus-visible,.exam-gallery-dot:focus-visible{outline:2px solid #1677f2;outline-offset:1px}
+@media(max-width:480px){.os-materials-preview,.os-cart-materials{padding:9px;gap:7px}.os-materials-preview b,.os-cart-materials b,.os-materials-preview span,.os-cart-materials span{font-size:12px}}
+@media(max-width:600px){.exam-gallery-track{--slide-width:clamp(130px,42vw,162px);padding-block:14px 12px}.exam-gallery-inner{max-width:370px}#exam-gallery-title{font-size:17px}.exam-gallery-arrow{width:30px;height:30px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){.exam-gallery-card,.exam-gallery-dot::after{transition:none}}
 </style>
 <script id="exam-gallery-logic">
 (function(){
- const $=id=>document.getElementById(id);
- const image=$('exam-gallery-image'),empty=$('exam-gallery-empty'),page=$('exam-book-page'),book=$('exam-book');
- const prev=$('exam-gallery-prev'),next=$('exam-gallery-next'),counter=$('exam-gallery-count'),caption=$('exam-gallery-caption');
- let images=[],position=0,touchX=null;
- const safeSrc=s=>typeof s==='string'&&(/^(https?:\/\/|\/[^/]|data:image\/(jpeg|png|webp);base64,)/i.test(s));
- function show(index,direction){
-  position=Math.max(0,Math.min(index,images.length-1));
-  const item=images[position];page.classList.remove('turn-next','turn-prev');
-  image.hidden=!item;empty.hidden=!!item;
-  if(item){image.src=item.src;image.alt=item.title||('نموذج امتحان '+(position+1));if(direction){void page.offsetWidth;page.classList.add(direction>0?'turn-next':'turn-prev')}}
-  else{image.removeAttribute('src');image.alt=''}
-  prev.disabled=position<=0;next.disabled=position>=images.length-1;counter.textContent=images.length?(position+1)+' / '+images.length:'0 / 0';caption.textContent=item?item.title||'':'';
+ const el=id=>document.getElementById(id);
+ const track=el('exam-gallery-track'),dots=el('exam-gallery-dots'),prev=el('exam-gallery-prev'),next=el('exam-gallery-next'),counter=el('exam-gallery-count');
+ // مسارات وعناوين الصور العشر: ضع مسار ملف الصورة في src، مثل /images/exams/exam-01.jpg.
+ // صور لوحة الإدارة (CMS) تتقدم على هذه القائمة عند توفرها.
+ const EXAM_GALLERY_IMAGES=[
+  {src:'',title:'نموذج امتحان 1'},
+  {src:'',title:'نموذج امتحان 2'},
+  {src:'',title:'نموذج امتحان 3'},
+  {src:'',title:'نموذج امتحان 4'},
+  {src:'',title:'نموذج امتحان 5'},
+  {src:'',title:'نموذج امتحان 6'},
+  {src:'',title:'نموذج امتحان 7'},
+  {src:'',title:'نموذج امتحان 8'},
+  {src:'',title:'نموذج امتحان 9'},
+  {src:'',title:'نموذج امتحان 10'}
+ ];
+ const safeSrc=s=>typeof s==='string'&&/^(https?:\/\/|\/[^/]|(?:\.\/)?images\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(s);
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let slides=[],buttons=[],active=-1,raf=0,drag=null,dragged=false,timer=0,renderKey='';
+ function center(){const r=track.getBoundingClientRect();return r.left+r.width/2}
+ function delta(slide){const r=slide.getBoundingClientRect();return r.left+r.width/2-center()}
+ function refresh(){
+  raf=0;let best=Infinity,index=0;
+  slides.forEach((slide,i)=>{
+   const distance=Math.abs(delta(slide)),w=slide.getBoundingClientRect().width||1;
+   const near=Math.max(0,1-distance/w);
+   slide.style.setProperty('--card-scale',(.85+.25*near).toFixed(3));
+   slide.style.setProperty('--card-opacity',(.65+.35*near).toFixed(3));
+   if(distance<best){best=distance;index=i}
+  });
+  if(index!==active){active=index;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));buttons.forEach((b,i)=>{if(i===active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});counter.textContent=(active+1)+' / 10';prev.disabled=active===0;next.disabled=active===9}
  }
- function step(d){const i=position+d;if(i>=0&&i<images.length)show(i,d)}
- image.addEventListener('error',()=>{if(!images.length)return;image.hidden=true;empty.hidden=false;empty.querySelector('b').textContent='تعذر تحميل هذه الصورة';});
- image.addEventListener('load',()=>{image.hidden=false;empty.hidden=true;empty.querySelector('b').textContent='ستُضاف نماذج الامتحانات هنا قريبًا';});
+ function schedule(){if(!raf)raf=requestAnimationFrame(refresh)}
+ function go(i,instant){i=Math.max(0,Math.min(9,i));if(!slides[i])return;track.scrollBy({left:delta(slides[i]),behavior:instant||reduced.matches?'instant':'smooth'});schedule()}
+ function step(d){go(active+d,false)}
+ function render(list){
+  const supplied=Array.isArray(list)?list:[];
+  const items=EXAM_GALLERY_IMAGES.map((fallback,i)=>{const item=typeof supplied[i]==='string'?{src:supplied[i]}:supplied[i];return {src:safeSrc(item?.src)?item.src:safeSrc(fallback.src)?fallback.src:'',title:String(item?.title||fallback.title)}});
+  const key=JSON.stringify(items);if(key===renderKey)return;renderKey=key;
+  track.replaceChildren();dots.replaceChildren();active=-1;
+  slides=items.map((item,i)=>{
+   const slide=document.createElement('div');slide.className='exam-gallery-slide';slide.setAttribute('role','group');slide.setAttribute('aria-label',(i+1)+' من 10: '+item.title);
+   const card=document.createElement('div');card.className='exam-gallery-card';
+   const paper=document.createElement('div');paper.className='exam-gallery-paper';
+   const placeholder=document.createElement('div');placeholder.className='exam-gallery-placeholder';
+   placeholder.innerHTML='<svg viewBox="0 0 36 44" fill="none" aria-hidden="true"><rect x="3" y="2" width="30" height="40" rx="3" stroke="currentColor" stroke-width="2"/><path d="M10 12h16M10 19h16M10 26h13M10 33h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>صورة النموذج قريبًا</span>';
+   const img=document.createElement('img');img.alt=item.title;img.draggable=false;img.hidden=true;img.decoding='async';
+   img.addEventListener('load',()=>{img.hidden=false;placeholder.hidden=true});
+   img.addEventListener('error',()=>{img.hidden=true;placeholder.hidden=false;placeholder.querySelector('span').textContent='تعذر تحميل الصورة'});
+   if(item.src){placeholder.querySelector('span').textContent='جارٍ تحميل الصورة';img.src=item.src}
+   const label=document.createElement('div');label.className='exam-gallery-label';label.textContent=item.title;label.title=item.title;
+   paper.append(img,placeholder);card.append(paper,label);slide.append(card);track.append(slide);
+   slide.addEventListener('click',()=>{if(!dragged)go(i,false)});
+   return slide;
+  });
+  buttons=items.map((item,i)=>{const button=document.createElement('button');button.type='button';button.className='exam-gallery-dot';button.setAttribute('aria-label','عرض الصورة '+(i+1));button.addEventListener('click',()=>go(i,false));dots.append(button);return button});
+  requestAnimationFrame(()=>{go(0,true);refresh()});
+ }
+ track.addEventListener('scroll',()=>{schedule();clearTimeout(timer);timer=setTimeout(()=>{refresh();if(!drag&&slides[active]&&Math.abs(delta(slides[active]))>2)go(active,false)},160)},{passive:true});
  prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
- book.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?1:-1)}});
- book.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});
- book.addEventListener('touchend',e=>{if(touchX===null)return;const diff=e.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(diff)>45)step(diff<0?1:-1)},{passive:true});
- window.setExamGallery=function(list){images=(Array.isArray(list)?list:[]).map(x=>typeof x==='string'?{src:x,title:''}:x).filter(x=>x&&safeSrc(x.src)).slice(0,12);empty.querySelector('b').textContent='ستُضاف نماذج الامتحانات هنا قريبًا';show(0,0)};
- try{if(location.hostname==='exam-success-pr15-test.onrender.com'||new URLSearchParams(location.search).get('cmsPreview')==='1'){const draft=JSON.parse(localStorage.getItem('examNajahCmsDraft')||'null');if(draft&&Array.isArray(draft.gallery))window.setExamGallery(draft.gallery)}}catch(e){}
+ track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?1:-1)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:9,false)}});
+ track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,left:track.scrollLeft};dragged=false});
+ track.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5&&!dragged){dragged=true;track.classList.add('is-dragging');track.setPointerCapture(e.pointerId)}if(dragged){e.preventDefault();track.scrollLeft=drag.left-dx;schedule()}});
+ function finish(e){if(!drag||e.pointerId!==drag.id)return;const moved=dragged;drag=null;if(track.hasPointerCapture(e.pointerId))track.releasePointerCapture(e.pointerId);refresh();track.classList.remove('is-dragging');if(moved)go(active,false);setTimeout(()=>{dragged=false},0)}
+ window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+ window.addEventListener('resize',()=>{if(slides[active])go(active,true);schedule()});
+ window.setExamGallery=render;render([]);
+ try{if(location.hostname==='exam-success-pr15-test.onrender.com'||new URLSearchParams(location.search).get('cmsPreview')==='1'){const draft=JSON.parse(localStorage.getItem('examNajahCmsDraft')||'null');if(draft&&Array.isArray(draft.gallery))render(draft.gallery)}}catch(e){}
 })();
 </script>
 <footer id="contact">
