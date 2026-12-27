@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>امتحان النجاح | معاينة إدارة الصفوف والمواد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6fc;color:#153455;font-family:Tahoma,Arial,sans-serif;line-height:1.65}header{background:#12346b;color:white;padding:20px}header>div{max-width:1220px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:23px;margin:0}header a{color:white;text-decoration:none;border:1px solid #789ccf;padding:8px 12px;border-radius:10px;font-weight:bold;font-size:14px}main{max-width:1220px;margin:16px auto;padding:0 14px 24px}.layout{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:16px;align-items:start}.card{background:white;border:1px solid #dce7f6;border-radius:18px;padding:17px;box-shadow:0 8px 24px #12346b0b;margin-bottom:14px}.title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:19px;margin:0 0 7px;color:#12346b}h3{font-size:16px;margin:0 0 8px}.muted{color:#64748b;font-size:13px}.note{background:#edf7ff;border:1px solid #c7e4fb;color:#174776;padding:12px 14px;border-radius:12px;margin:0 0 15px;font-size:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.primary,.soft,.danger,.mini{border:0;border-radius:10px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}.primary{background:#1e5eaa;color:white}.soft,.mini{background:#eaf2fb;color:#12346b}.danger{background:#ffe5e5;color:#ae2525}.mini{font-size:13px;padding:8px 10px}.mini:disabled,.primary:disabled,.soft:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #72b9ff;outline-offset:2px}.grade-list{max-height:320px;overflow:auto;display:grid;gap:7px;margin-top:12px;padding:3px}.grade-row{border:1px solid #dce7f2;background:#fff;border-radius:12px;display:flex;align-items:center;gap:6px;padding:7px}.grade-row.active{border:2px solid #2777c6;padding:6px;background:#f4faff}.grade-row.is-hidden{opacity:.66}.grade-main{background:transparent;border:0;flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:right;cursor:pointer;color:#173957;padding:3px;font:inherit}.grade-main b{display:block;font-size:14px;overflow-wrap:anywhere}.grade-main small{color:#64748b;display:block;font-size:11px}.dot{width:13px;height:24px;border-radius:5px;flex:none;background:#e5edf6;border:1px solid #d3dce8}.dot.blue{background:#08277c}.dot.green{background:#087c08}.dot.purple{background:#81098c}.field{display:block;font-size:14px;font-weight:700;margin:11px 0}.field input:not([type=checkbox]),.field select,.field textarea{display:block;width:100%;border:1px solid #cddae9;background:#fff;border-radius:10px;padding:10px;margin-top:6px;font:inherit;color:#153455}.field textarea{resize:vertical;min-height:125px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.switch{display:flex;align-items:center;gap:8px;font-weight:700;margin:12px 0}.switch input{width:20px;height:20px;accent-color:#2465aa}.status{min-height:24px;margin:9px 0 0;font-size:13px;font-weight:bold;color:#166534}.status.error{color:#b91c1c}iframe{width:100%;height:780px;border:1px solid #dbe7f4;border-radius:12px;background:white;display:block}a.link{color:#1a61a8;font-weight:bold;font-size:14px;text-decoration:none}button[hidden],div[hidden],section[hidden],iframe[hidden],a[hidden]{display:none!important}
+@media(max-width:820px){.layout{grid-template-columns:1fr}header{padding:17px 14px}h1{font-size:20px}.card{padding:14px}.grade-list{max-height:230px}iframe{height:650px}.pair{grid-template-columns:1fr 1fr}}
+</style>
+</head><body>
+<header><div><h1>امتحان النجاح | إدارة الصفوف والمواد</h1><a href="admin-pricing-preview.html">إدارة الأسعار والتوصيل</a></div></header>
+<main>
+<p class="note"><b>معاينة آمنة:</b> التعديلات تُحفظ كمسودة في هذا المتصفح فقط وتظهر في نسخة الزبائن التجريبية. لا تُرسل طلبات ولا تتغير قاعدة البيانات أو الصفحة الرسمية.</p>
+<div class="layout" id="workspace">
+<div>
+<section class="card">
+<div class="title"><h2>الصفوف الدراسية</h2><button class="soft" id="add" type="button">+ إضافة صف</button></div>
+<div class="muted" id="summary"></div>
+<div class="grade-list" id="list"></div>
+</section>
+<section class="card" id="edit">
+<h2>تعديل الصف</h2>
+<form id="editor" autocomplete="off">
+<label class="field">الاسم الظاهر للزبائن<input id="name" maxlength="100" required></label>
+<div class="pair"><label class="field">لون الصف<select id="color"><option value="plain">محايد</option><option value="blue">أزرق</option><option value="green">أخضر</option><option value="purple">بنفسجي</option></select></label>
+<label class="field">طريقة اختيار المواد<select id="mode"><option value="all">جميع المواد</option><option value="list">اختيار من قائمة</option><option value="manual">كتابة يدوية</option></select></label></div>
+<label class="switch"><input type="checkbox" id="visible"> إظهار الصف للزبائن</label>
+<div id="subjectFields" hidden><label class="field">المواد المتاحة (كل مادة في سطر)<textarea id="subjects" rows="6" maxlength="3100"></textarea></label><label class="field">الحد الأقصى للمواد<input id="max" type="number" min="1" max="30" step="1"></label></div>
+<div class="toolbar"><button type="submit" class="primary">حفظ المسودة ومعاينة</button><button type="button" class="danger" id="remove">حذف من المسودة</button><button type="button" class="soft" id="reset">استعادة الأصل</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+</div>
+<section class="card" id="previewCard"><div class="title"><h2>معاينة الموقع للزبائن</h2><a class="link" id="open" target="_blank" rel="noopener">فتح المعاينة كاملة</a></div><p class="muted">اختاري صفًا وجربي المواد وإضافة الباقات إلى السلة. زر التأكيد لا يرسل طلبًا حقيقيًا.</p><iframe id="preview" title="معاينة آمنة لصفحة الطلب"></iframe></section>
+</div>
+</main>
+<script>
+const defaults=[{"id":"الصف الأول","label":"الصف الأول","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف الثاني","label":"الصف الثاني","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف الثالث","label":"الصف الثالث","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف الرابع","label":"الصف الرابع","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف الخامس","label":"الصف الخامس","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف السادس","label":"الصف السادس","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف السابع","label":"الصف السابع","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف الثامن","label":"الصف الثامن","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف التاسع","label":"الصف التاسع","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الصف العاشر","label":"الصف العاشر","color":"plain","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الأول الثانوي (توجيهي 2010)","label":"أول ثانوي 2010","color":"blue","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الثاني الثانوي (توجيهي 2009)","label":"ثاني ثانوي 2009","color":"blue","visible":true,"mode":"list","subjects":["التربية الإسلامية (تخصص)","اللغة العربية (تخصص)","الجغرافيا","رياضيات (متقدم)","رياضيات (الأعمال)","الفيزياء","اللغة الإنجليزية (متقدم)","العلوم الحياتية","علوم الأرض","علم النفس","الفلسفة","الثقافة المالية","الكيمياء","التاريخ"],"max":4},{"id":"بيتك BETC 2009","label":"بيتك BETC 2009","color":"blue","visible":true,"mode":"all","subjects":[],"max":1},{"id":"الأول الثانوي (تكميلي)","label":"أول ثانوي (تكميلي)","color":"green","visible":true,"mode":"list","subjects":["التربية الإسلامية","اللغة العربية","تاريخ الأردن","اللغة الإنجليزية"],"max":4},{"id":"الثاني الثانوي (تكميلي) منهاج جديد","label":"ثاني ثانوي (تكميلي)","color":"green","visible":true,"mode":"list","subjects":["التربية الإسلامية (تخصص)","اللغة العربية (تخصص)","الجغرافيا","رياضيات (متقدم)","رياضيات (الأعمال)","الفيزياء","اللغة الإنجليزية (متقدم)","العلوم الحياتية","علوم الأرض","علم النفس","الفلسفة","الثقافة المالية","الكيمياء","التاريخ"],"max":4},{"id":"بيتك BETC (تكميلي)","label":"بيتك BETC (تكميلي)","color":"green","visible":true,"mode":"list","subjects":["التربية الإسلامية","اللغة العربية","تاريخ الأردن","اللغة الإنجليزية"],"max":4},{"id":"الثاني الثانوي (تكميلي) منهاج قديم","label":"منهاج قديم 2007 وما قبل","color":"purple","visible":true,"mode":"manual","subjects":[],"max":1}];
+function validateCatalog(value){
+ if(!Array.isArray(value)||value.length<1||value.length>60)return null;
+ const seen=new Set(),labels=new Set(),result=[];
+ for(const g of value){
+  if(!g||typeof g.id!=='string'||typeof g.label!=='string'||typeof g.visible!=='boolean'||!['plain','blue','green','purple'].includes(g.color)||!['all','list','manual'].includes(g.mode))return null;
+  const id=g.id.trim(),label=g.label.trim();if(!id||id.length>180||!label||label.length>100||seen.has(id)||labels.has(label))return null;
+  const subjects=Array.isArray(g.subjects)?g.subjects.map(x=>typeof x==='string'?x.trim():''):[];
+  if(subjects.length>30||subjects.some(x=>!x||x.length>100)||new Set(subjects).size!==subjects.length)return null;
+  const max=Number(g.max);if(g.mode==='list'&&(!subjects.length||!Number.isInteger(max)||max<1||max>subjects.length))return null;
+  seen.add(id);labels.add(label);result.push({id,label,color:g.color,visible:g.visible,mode:g.mode,subjects,max:g.mode==='list'?max:1});
+ }
+ return result.some(g=>g.visible)?result:null;
+}
+const key='examNajahCatalogDemoV1',enabled=location.hostname==='exam-success-pr15-test.onrender.com';
+const $=id=>document.getElementById(id),form=$('editor'),status=$('status'),copy=x=>JSON.parse(JSON.stringify(x)),modeLabels={all:'جميع المواد + الإجابات النموذجية',list:'اختيار من قائمة',manual:'كتابة المواد يدويًا'};
+let grades=copy(defaults),selected=grades[0].id,dirty=false;
+const say=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error)};
+function load(){try{const saved=validateCatalog(JSON.parse(localStorage.getItem(key)||'null'));if(saved)grades=saved}catch{}selected=grades[0].id}
+function refresh(){const url='/?cmsPreview=1&pricingDemo=1&catalogDemo=1&v='+Date.now()+'#order-cart';$('preview').src=url;$('open').href=url}
+function updateMode(){const list=$('mode').value==='list';$('subjectFields').hidden=!list;$('subjects').required=list;$('max').required=list}
+function current(){return grades.find(g=>g.id===selected)}
+function fill(){const g=current();if(!g)return;$('name').value=g.label;$('color').value=g.color;$('mode').value=g.mode;$('visible').checked=g.visible;$('subjects').value=g.subjects.join('\n');$('max').value=g.mode==='list'?g.max:1;updateMode()}
+function commitForm(){
+ const g=current();if(!g)return false;
+ if(!form.reportValidity())return false;
+ const mode=$('mode').value,label=$('name').value.trim(),subjects=mode==='list'?$('subjects').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):g.subjects;
+ const candidate={...g,label,color:$('color').value,mode,visible:$('visible').checked,subjects,max:mode==='list'?Number($('max').value):1};
+ const next=grades.map(x=>x.id===g.id?candidate:x),valid=validateCatalog(next);
+ if(!valid){say('راجعي الاسم (بدون تكرار)، قائمة المواد دون تكرار، والحد الأقصى؛ يجب إبقاء صف واحد ظاهر على الأقل.',true);return false}
+ grades=valid;return true;
+}
+function mark(){dirty=true;say('لديك تعديلات غير محفوظة. اضغطي حفظ المسودة ومعاينة.')}
+function render(){
+ const list=$('list');list.replaceChildren();$('summary').textContent=grades.filter(g=>g.visible).length+' صف ظاهر من '+grades.length+' صف';
+ grades.forEach((g,i)=>{
+  const row=document.createElement('div');row.className='grade-row'+(g.id===selected?' active':'')+(g.visible?'':' is-hidden');
+  const main=document.createElement('button');main.type='button';main.className='grade-main';main.setAttribute('aria-label','تعديل '+g.label);
+  const dot=document.createElement('span');dot.className='dot '+g.color;const body=document.createElement('span'),title=document.createElement('b'),sub=document.createElement('small');title.textContent=g.label;sub.textContent=(g.visible?'ظاهر':'مخفي')+' · '+modeLabels[g.mode];body.append(title,sub);main.append(dot,body);
+  main.onclick=()=>{if(!commitForm())return;selected=g.id;fill();render();if(dirty)mark();else say('')};
+  const move=(direction)=>{const btn=document.createElement('button');btn.type='button';btn.className='mini';btn.textContent=direction===-1?'↑':'↓';btn.setAttribute('aria-label',direction===-1?'نقل الصف للأعلى':'نقل الصف للأسفل');btn.disabled=i+direction<0||i+direction>=grades.length;btn.onclick=()=>{if(!commitForm())return;const j=grades.findIndex(x=>x.id===g.id),n=j+direction;if(n<0||n>=grades.length)return;[grades[j],grades[n]]=[grades[n],grades[j]];render();mark()};return btn};
+  row.append(main,move(-1),move(1));list.append(row)
+ })
+}
+form.addEventListener('input',()=>{updateMode();mark()});
+form.addEventListener('submit',e=>{e.preventDefault();if(!enabled||!commitForm())return;try{localStorage.setItem(key,JSON.stringify(grades));dirty=false;render();fill();refresh();say('تم حفظ المسودة وتحديث المعاينة ✓')}catch{say('تعذر حفظ المسودة في هذا المتصفح.',true)}});
+$('add').onclick=()=>{if(!enabled||!commitForm())return;if(grades.length>=60){say('الحد الأقصى 60 صفًا.',true);return}let n=1,label='صف جديد';while(grades.some(g=>g.label===label))label='صف جديد '+(++n);selected='custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);grades.push({id:selected,label,color:'plain',visible:true,mode:'all',subjects:[],max:1});fill();render();mark();$('name').focus();$('name').select()};
+$('remove').onclick=()=>{if(!enabled||!commitForm())return;const g=current(),next=grades.filter(x=>x.id!==g.id);if(!validateCatalog(next)){say('يجب إبقاء صف واحد ظاهر على الأقل.',true);return}if(!confirm('حذف «'+g.label+'» من المسودة فقط؟'))return;grades=next;selected=next[0].id;fill();render();mark()};
+$('reset').onclick=()=>{if(!enabled||!confirm('استعادة الصفوف والمواد الأصلية وحذف مسودة هذا المتصفح؟'))return;localStorage.removeItem(key);grades=copy(defaults);selected=grades[0].id;dirty=false;fill();render();refresh();say('تم استعادة الإعدادات الأصلية ✓')};
+if(enabled){load();fill();render();refresh()}else{document.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=true);$('previewCard').hidden=true;say('هذه الأداة متاحة في موقع المعاينة فقط.',true)}
+</script>
+</body></html>

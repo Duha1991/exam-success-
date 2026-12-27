@@ -273,6 +273,29 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  let selected=[];
  const $=id=>document.getElementById(id);
  const gradeSelect=$('os-grade'),gradePicker=$('os-grade-picker'),gradeSummary=$('os-grade-summary'),gradeOptions=$('os-grade-options');
+ const CATALOG_DEMO=location.hostname==='exam-success-pr15-test.onrender.com'&&new URLSearchParams(location.search).get('catalogDemo')==='1';
+ function validateCatalog(value){
+ if(!Array.isArray(value)||value.length<1||value.length>60)return null;
+ const seen=new Set(),labels=new Set(),result=[];
+ for(const g of value){
+  if(!g||typeof g.id!=='string'||typeof g.label!=='string'||typeof g.visible!=='boolean'||!['plain','blue','green','purple'].includes(g.color)||!['all','list','manual'].includes(g.mode))return null;
+  const id=g.id.trim(),label=g.label.trim();if(!id||id.length>180||!label||label.length>100||seen.has(id)||labels.has(label))return null;
+  const subjects=Array.isArray(g.subjects)?g.subjects.map(x=>typeof x==='string'?x.trim():''):[];
+  if(subjects.length>30||subjects.some(x=>!x||x.length>100)||new Set(subjects).size!==subjects.length)return null;
+  const max=Number(g.max);if(g.mode==='list'&&(!subjects.length||!Number.isInteger(max)||max<1||max>subjects.length))return null;
+  seen.add(id);labels.add(label);result.push({id,label,color:g.color,visible:g.visible,mode:g.mode,subjects,max:g.mode==='list'?max:1});
+ }
+ return result.some(g=>g.visible)?result:null;
+}
+ let catalogDraft=null;
+ if(CATALOG_DEMO){
+  try{catalogDraft=validateCatalog(JSON.parse(localStorage.getItem('examNajahCatalogDemoV1')||'null'))}catch(e){}
+  if(catalogDraft){
+   gradeSelect.replaceChildren(new Option('اختر الصف',''));
+   catalogDraft.filter(g=>g.visible).forEach(g=>{const option=new Option(g.label,g.id);option.dataset.gradeColor=g.color;gradeSelect.append(option)});
+  }
+ }
+ const draftGrade=grade=>catalogDraft?.find(g=>g.id===grade);
  const syncGradePicker=()=>{ $('os-grade-caption').textContent=gradeSelect.selectedOptions[0]?.textContent||'اختر الصف';gradeOptions.querySelectorAll('input').forEach(input=>{input.checked=input.value===gradeSelect.value}); };
  [...gradeSelect.options].filter(option=>option.value).forEach(option=>{
    const row=document.createElement('label');row.className='grade-picker-row '+(option.dataset.gradeColor||'plain');
@@ -284,6 +307,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  gradeSelect.addEventListener('change',syncGradePicker);
  gradeSelect.style.display='none';gradePicker.hidden=false;document.querySelector('label[for="os-grade"]').setAttribute('for','os-grade-summary');syncGradePicker();
  const manualGrade='الثاني الثانوي (تكميلي) منهاج قديم';
+ const isManualGrade=grade=>catalogDraft?draftGrade(grade)?.mode==='manual':grade===manualGrade;
  const defaultPricing={normal:4.5,save:6.5,super:8.5,delivery:1,discount:1};
  let currentPricing={...defaultPricing}, pricingReady=false;
  const keyFor=b=>b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';
@@ -324,6 +348,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  const betcSubjects=['التربية الإسلامية','اللغة العربية','تاريخ الأردن'];
  const betcSupplementarySubjects=['التربية الإسلامية','اللغة العربية','تاريخ الأردن','اللغة الإنجليزية'];
  function secondarySubjectConfig(grade){
+   if(catalogDraft){const g=draftGrade(grade);return g?.mode==='list'?{subjects:g.subjects,max:g.max}:null}
    const configs={
 
      'الثاني الثانوي (توجيهي 2009)':{subjects:secondSecondarySubjects,max:4},
@@ -336,8 +361,8 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  }
  function updateMaterialPreview(){
     const grade=$('os-grade').value;
-    const subjects=grade===manualGrade?$('os-manual-subjects').value.trim():[...document.querySelectorAll('#os-subjects input:checked')].map(x=>x.value).join('، ');
-    $('os-current-materials').textContent=secondarySubjectConfig(grade)||grade===manualGrade ? subjects||'اختر المواد المطلوبة' : allMaterials;
+    const subjects=isManualGrade(grade)?$('os-manual-subjects').value.trim():[...document.querySelectorAll('#os-subjects input:checked')].map(x=>x.value).join('، ');
+    $('os-current-materials').textContent=secondarySubjectConfig(grade)||isManualGrade(grade) ? subjects||'اختر المواد المطلوبة' : allMaterials;
   }
   function renderTawjihiSubjects(grade){
    const box=$('os-subjects');if(!box)return;
@@ -345,7 +370,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    const max=config.max;
    $('os-subject-help').textContent=`يمكنك اختيار مادة واحدة إلى ${max} مواد`;
    $('os-subject-dropdown').querySelector('summary').textContent=`قائمة المواد — اختر من مادة إلى ${max} مواد`;
-   box.innerHTML=config.subjects.map(x=>`<label class="subject-option"><input type="checkbox" value="${x}"><span>${x}</span></label>`).join('');
+   box.replaceChildren(...config.subjects.map(x=>{const label=document.createElement("label");label.className="subject-option";const input=document.createElement("input");input.type="checkbox";input.value=x;const span=document.createElement("span");span.textContent=x;label.append(input,span);return label}));
    box.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
      let checked=box.querySelectorAll('input:checked').length;
      if(checked>max){inp.checked=false;checked=max;$('os-note').textContent=`يمكن اختيار ${max} مواد فقط لهذا الصف`;}else{$('os-note').textContent='';}
@@ -373,7 +398,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  customerStep.parentNode.insertBefore(addWrap,$('os-cart-step'));
  addWrap.style.display='none';
  document.querySelectorAll('.os-pack').forEach(b=>b.addEventListener('click',()=>{const k=b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';const i=selected.findIndex(x=>x.key===k),control=packageQtyControls.get(k);if(i>=0){selected.splice(i,1);b.classList.remove('selected');if(control){control.qty.style.display='none';control.qty.value='1'}}else{selected.push({name:b.dataset.name,price:packagePrice(b),key:k,quantity:Math.max(1,Math.min(40,Number(control?.qty.value)||1))});b.classList.add('selected');if(control)control.qty.style.display='block'}const hasSelection=selected.length>0;addWrap.style.display=hasSelection?'block':'none';if(hasSelection)setTimeout(()=>addWrap.scrollIntoView({behavior:'smooth',block:'center'}),80);}));
- $('os-grade').addEventListener('change',()=>{const grade=$('os-grade').value,hasGrade=!!grade,isTawjihi=!!secondarySubjectConfig(grade);$('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices();renderTawjihiSubjects(grade);updateMaterialPreview();$('os-subject-step').style.display=(hasGrade&&isTawjihi)?'block':'none';$('os-package-step').style.display='none';$('os-tawjihi-success').style.display='none';$('os-customer-step').style.display='none';addWrap.style.display='none';selected=[];document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'});if($('os-subject-count'))$('os-subject-count').textContent='0 مواد محددة';if(!hasGrade){$('os-note').textContent=''}else if(grade===manualGrade){$('os-manual-step').style.display='block';}else if(isTawjihi){setTimeout(()=>$('os-subject-step').scrollIntoView({behavior:'smooth',block:'center'}),80)}else{$('os-package-step').style.display='block';setTimeout(()=>$('os-package-step').scrollIntoView({behavior:'smooth',block:'center'}),80);}});
+ $('os-grade').addEventListener('change',()=>{const grade=$('os-grade').value,hasGrade=!!grade,isTawjihi=!!secondarySubjectConfig(grade);$('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices();renderTawjihiSubjects(grade);updateMaterialPreview();$('os-subject-step').style.display=(hasGrade&&isTawjihi)?'block':'none';$('os-package-step').style.display='none';$('os-tawjihi-success').style.display='none';$('os-customer-step').style.display='none';addWrap.style.display='none';selected=[];document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'});if($('os-subject-count'))$('os-subject-count').textContent='0 مواد محددة';if(!hasGrade){$('os-note').textContent=''}else if(isManualGrade(grade)){$('os-manual-step').style.display='block';}else if(isTawjihi){setTimeout(()=>$('os-subject-step').scrollIntoView({behavior:'smooth',block:'center'}),80)}else{$('os-package-step').style.display='block';setTimeout(()=>$('os-package-step').scrollIntoView({behavior:'smooth',block:'center'}),80);}});
  $('os-manual-subjects').addEventListener('input',()=>{updateMaterialPreview();const ok=!!$('os-manual-subjects').value.trim();$('os-package-step').style.display=ok?'block':'none';if(!ok){selected=[];addWrap.style.display='none';document.querySelectorAll('.os-pack').forEach(b=>b.classList.remove('selected'));packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'});}});
  $('os-add').addEventListener('click',()=>{
    const grade=$('os-grade').value;
@@ -381,7 +406,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    const subjectConfig=secondarySubjectConfig(grade),isTawjihi=!!subjectConfig;
    const chosenSubjects=isTawjihi?[...document.querySelectorAll('#os-subjects input:checked')].map(x=>x.value):[''];
    if(isTawjihi&&(chosenSubjects.length<1||chosenSubjects.length>subjectConfig.max)){$('os-note').textContent=`اختر مادة واحدة على الأقل وبحد أقصى ${subjectConfig.max} مواد لهذا الصف`;return}
-   const manual=grade===manualGrade?$('os-manual-subjects').value.trim():'';if(grade===manualGrade&&!manual){$('os-note').textContent='اكتب المواد المطلوبة أولًا';return;}
+   const manual=isManualGrade(grade)?$('os-manual-subjects').value.trim():'';if(isManualGrade(grade)&&!manual){$('os-note').textContent='اكتب المواد المطلوبة أولًا';return;}
    if(!pricingReady&&!previewOnly){$('os-note').textContent='جاري التأكد من الأسعار الحالية، يرجى الانتظار أو تحديث الصفحة.';return}
    if(!selected.length){$('os-note').textContent='اختر باقة واحدة على الأقل';return}
    selected.forEach(p=>cart.push({grade:gradeSelect.selectedOptions[0].textContent,subject:manual||(isTawjihi?chosenSubjects.join('، '):''),subjects:manual?[manual]:(isTawjihi?[...chosenSubjects]:[]),pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
