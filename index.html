@@ -169,8 +169,9 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 <option value="">اختر الصف</option>
 <option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option><option>الصف الرابع</option>
 <option>الصف الخامس</option><option>الصف السادس</option><option>الصف السابع</option><option>الصف الثامن</option>
-<option>الصف التاسع</option><option>الصف العاشر</option><option>الأول الثانوي (توجيهي 2010)</option><option>الثاني الثانوي (توجيهي 2009)</option><option>بيتك BETC 2009</option><option>الأول الثانوي (تكميلي)</option><option>الثاني الثانوي (تكميلي) منهاج جديد</option><option>الثاني الثانوي (تكميلي) منهاج قديم</option><option>بيتك BETC (تكميلي)</option>
+<option>الصف التاسع</option><option>الصف العاشر</option><option value="الأول الثانوي (توجيهي 2010)" data-grade-color="blue">أول ثانوي 2010</option><option value="الثاني الثانوي (توجيهي 2009)" data-grade-color="blue">ثاني ثانوي 2009</option><option value="بيتك BETC 2009" data-grade-color="blue">بيتك BETC 2009</option><option value="الأول الثانوي (تكميلي)" data-grade-color="green">أول ثانوي (تكميلي)</option><option value="الثاني الثانوي (تكميلي) منهاج جديد" data-grade-color="green">ثاني ثانوي (تكميلي)</option><option value="بيتك BETC (تكميلي)" data-grade-color="green">بيتك BETC (تكميلي)</option><option value="الثاني الثانوي (تكميلي) منهاج قديم" data-grade-color="purple">منهاج قديم 2007 وما قبل</option>
 </select>
+<details id="os-grade-picker" class="grade-picker" hidden><summary id="os-grade-summary"><span id="os-grade-caption">اختر الصف</span></summary><div id="os-grade-options" class="grade-picker-options" role="radiogroup" aria-label="الصف الدراسي"></div></details>
 <div class="tawjihi-subject-step dropdown-step" id="os-subject-step" style="display:none">
 <div class="subject-heading"><span class="field-label" style="margin:0">اختر المواد</span><span class="subject-count" id="os-subject-count">0 مواد محددة</span></div>
 <small id="os-subject-help" style="display:block;color:#64748b;margin:-3px 0 10px">يمكنك اختيار 4 مواد</small>
@@ -244,12 +245,41 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
 .phone-field{display:flex;flex-direction:column;gap:7px;font-weight:800;font-size:13px;color:#334155}.phone-field>span:first-child{display:flex;justify-content:space-between;gap:8px}.phone-field small{font-weight:600;color:#64748b}.phone-input{display:flex;direction:ltr;align-items:center;border:1px solid #dbe3ef;border-radius:12px;background:#fff;overflow:hidden}.phone-input em{display:none}.phone-input input{border:0!important;outline:0;width:100%;margin:0!important}.wa-confirm-note{margin:9px 0 0;color:#166534;font-weight:800;font-size:13px}.cart-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.cart-mini{font-size:12px;opacity:.65}.cart-top h3{margin:2px 0 0;font-size:24px}.cart-top button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:800}.cart-items{margin-top:18px;min-height:80px}.cart-items>p{opacity:.75}.cart-summary{border-top:1px solid rgba(255,255,255,.16);margin-top:12px;padding-top:14px;line-height:2}.cart-summary>div{display:flex;justify-content:space-between}.cart-summary b{font-weight:900}.cart-summary .total-row{font-size:23px;border-top:1px solid rgba(255,255,255,.16);padding-top:9px;margin-top:7px}.cart-tip{font-size:13px;line-height:1.8;opacity:.78;margin-top:12px}.cart-bottom-link{display:block;text-align:center;color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border-radius:12px;padding:10px;margin-top:15px;font-weight:800;font-size:13px}
 @media(max-width:750px){.order-modern{padding:40px 12px!important}.order-head h2{font-size:27px}.order-steps{gap:6px}.order-steps i{width:25px}.step{font-size:11px;gap:4px}.step span{width:27px;height:27px}.order-layout{grid-template-columns:1fr!important}.cart-card{position:static}.package-grid{gap:8px}.os-pack{min-height:132px;padding:11px 5px}.os-pack b{font-size:15px}.os-pack strong{font-size:15px}.customer-grid{grid-template-columns:1fr!important}.order-card,.cart-card{padding:19px;border-radius:22px}}
 .add-after-cart{max-width:720px;margin:18px auto 0;text-align:center}.add-after-cart .add-order-btn{width:100%}.add-after-cart .order-note{margin:8px 0}.add-after-cart .more-order-btn{width:100%}
+#os-grade-picker[hidden]{display:none!important}
+#os-grade-picker{margin:0 0 12px;width:100%;font:inherit;color:#153e70}
+#os-grade-picker summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:13px 15px;font-weight:800}
+#os-grade-picker summary::-webkit-details-marker{display:none}
+#os-grade-picker summary::after{content:'⌄';font-size:1.2em}
+#os-grade-picker[open] summary::after{content:'⌃'}
+#os-grade-options{margin-top:7px;overflow:hidden;border-radius:15px;border:1px solid #dbe5f0;box-shadow:0 5px 15px #0f2f631c;max-height:440px;overflow-y:auto}
+#os-grade-options .grade-picker-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 15px;margin:0;border-bottom:1px solid #fff;box-sizing:border-box;cursor:pointer;color:#153e70;background:#f3f7fc;font-size:16px;font-weight:800;line-height:1.5}
+#order-cart .order-card #os-grade-options .grade-picker-row{color:#153e70!important}
+#order-cart .order-card #os-grade-options .grade-picker-row:not(.plain){color:#fff!important}
+#os-grade-options .grade-picker-row:last-child{border-bottom:0}
+#os-grade-options .grade-picker-row.blue{background:#08277c;color:#fff}
+#os-grade-options .grade-picker-row.green{background:#087c08;color:#fff}
+#os-grade-options .grade-picker-row.purple{background:#81098c;color:#fff}
+#os-grade-options .grade-picker-row input{appearance:none;-webkit-appearance:none;display:block;flex:0 0 21px;width:21px;height:21px;padding:0;margin:0;border:2px solid currentColor;border-radius:50%;color:inherit;background:transparent;cursor:pointer}
+#order-cart .order-card #os-grade-options .grade-picker-row input{background:transparent!important;color:inherit!important}
+#order-cart .order-card #os-grade-options .grade-picker-row input:checked{background:radial-gradient(circle,currentColor 0 42%,transparent 46%)!important}
+#os-grade-options .grade-picker-row:focus-within,#os-grade-picker summary:focus-visible{outline:2px solid #f5ae22;outline-offset:-3px}
 </style>
 <script>
 (function(){
  const cart=[];
  let selected=[];
  const $=id=>document.getElementById(id);
+ const gradeSelect=$('os-grade'),gradePicker=$('os-grade-picker'),gradeSummary=$('os-grade-summary'),gradeOptions=$('os-grade-options');
+ const syncGradePicker=()=>{ $('os-grade-caption').textContent=gradeSelect.selectedOptions[0]?.textContent||'اختر الصف';gradeOptions.querySelectorAll('input').forEach(input=>{input.checked=input.value===gradeSelect.value}); };
+ [...gradeSelect.options].filter(option=>option.value).forEach(option=>{
+   const row=document.createElement('label');row.className='grade-picker-row '+(option.dataset.gradeColor||'plain');
+   const title=document.createElement('span');title.textContent=option.textContent;
+   const input=document.createElement('input');input.type='radio';input.name='os-grade-choice';input.value=option.value;
+   row.append(title,input);gradeOptions.append(row);
+   input.addEventListener('change',()=>{if(!input.checked)return;gradeSelect.value=input.value;syncGradePicker();gradePicker.open=false;gradeSelect.dispatchEvent(new Event('change',{bubbles:true}));});
+ });
+ gradeSelect.addEventListener('change',syncGradePicker);
+ gradeSelect.style.display='none';gradePicker.hidden=false;document.querySelector('label[for="os-grade"]').setAttribute('for','os-grade-summary');syncGradePicker();
  const manualGrade='الثاني الثانوي (تكميلي) منهاج قديم';
  const unifiedPrices={normal:4.5,save:6.5,super:8.5};
  const packagePrice=b=>unifiedPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super'];
@@ -337,16 +367,16 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    if(isTawjihi&&(chosenSubjects.length<1||chosenSubjects.length>subjectConfig.max)){$('os-note').textContent=`اختر مادة واحدة على الأقل وبحد أقصى ${subjectConfig.max} مواد لهذا الصف`;return}
    const manual=grade===manualGrade?$('os-manual-subjects').value.trim():'';if(grade===manualGrade&&!manual){$('os-note').textContent='اكتب المواد المطلوبة أولًا';return;}
    if(!selected.length){$('os-note').textContent='اختر باقة واحدة على الأقل';return}
-   selected.forEach(p=>cart.push({grade,subject:manual||(isTawjihi?chosenSubjects.join('، '):''),subjects:manual?[manual]:(isTawjihi?[...chosenSubjects]:[]),pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
+   selected.forEach(p=>cart.push({grade:gradeSelect.selectedOptions[0].textContent,subject:manual||(isTawjihi?chosenSubjects.join('، '):''),subjects:manual?[manual]:(isTawjihi?[...chosenSubjects]:[]),pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
    $('os-note').textContent='تمت إضافة الاختيار إلى السلة';
    $('os-more-dropdown').style.display='block';
-   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; $('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices(); $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=true; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
+   selected=[]; document.querySelectorAll('.os-pack').forEach(x=>x.classList.remove('selected')); packageQtyControls.forEach(v=>{v.qty.style.display='none';v.qty.value='1'}); $('os-grade').value=''; syncGradePicker(); $('os-manual-step').style.display='none';$('os-manual-subjects').value='';refreshPrices(); $('os-subject-step').style.display='none'; $('os-package-step').style.display='none'; addWrap.style.display='none'; $('os-customer-step').style.display='block'; $('os-customer-outer').open=false; $('os-customer-inner').open=true; document.querySelectorAll('#os-subjects input').forEach(x=>{x.checked=false;x.disabled=false;x.parentElement.classList.remove('checked');x.parentElement.style.opacity='1'}); $('os-subject-count').textContent='0 مواد محددة'; $('os-cart-step').style.display='block'; render();
    document.getElementById('os-cart-step').scrollIntoView({behavior:'smooth',block:'center'});
  });
  $('os-more').addEventListener('click',()=>{
    $('os-note').textContent='اختر صفًا آخر ثم الباقة المطلوبة';
-   $('os-grade').scrollIntoView({behavior:'smooth',block:'center'});
-   $('os-grade').focus({preventScroll:true});
+   gradePicker.scrollIntoView({behavior:'smooth',block:'center'});
+   gradeSummary.focus({preventScroll:true});
  });
  function promo(){ return {bulk:cart.length>=2}; }
  function render(){
