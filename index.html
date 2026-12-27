@@ -284,10 +284,23 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  gradeSelect.addEventListener('change',syncGradePicker);
  gradeSelect.style.display='none';gradePicker.hidden=false;document.querySelector('label[for="os-grade"]').setAttribute('for','os-grade-summary');syncGradePicker();
  const manualGrade='الثاني الثانوي (تكميلي) منهاج قديم';
- const unifiedPrices={normal:4.5,save:6.5,super:8.5};
- const packagePrice=b=>unifiedPrices[b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super'];
- const refreshPrices=()=>document.querySelectorAll('.os-pack').forEach(b=>{const t=b.querySelector('strong'),price=String(packagePrice(b)),v=packagePrice(b).toFixed(2)+' د.أ';if(b.dataset.price!==price)b.dataset.price=price;if(t&&t.textContent!==v)t.textContent=v;});
- new MutationObserver(refreshPrices).observe($('os-packages'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-price']});
+ const defaultPricing={normal:4.5,save:6.5,super:8.5,delivery:1,discount:1};
+ let currentPricing={...defaultPricing}, pricingReady=false;
+ const keyFor=b=>b.classList.contains('normal')?'normal':b.classList.contains('save')?'save':'super';
+ const money=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Math.round(Number(v)*100)/100:null;
+ const packagePrice=b=>currentPricing[keyFor(b)];
+ const refreshPrices=()=>document.querySelectorAll('#os-packages .os-pack').forEach(b=>{const t=b.querySelector('strong'),price=String(packagePrice(b)),v=packagePrice(b).toFixed(2)+' د.أ';if(b.dataset.price!==price)b.dataset.price=price;if(t&&t.textContent!==v)t.textContent=v;});
+ window.examNajahApplyPricing=(packages,settings)=>{
+   const map=Object.fromEntries((Array.isArray(packages)?packages:[]).map(p=>[p.package_key,p]));
+   const next={delivery:money(settings?.deliveryFee??1),discount:money(settings?.multiPackageDiscount??1)};
+   for(const k of ['normal','save','super']){next[k]=money(map[k]?.price);if(next[k]===null||!map[k])return false;}
+   if(next.delivery===null||next.discount===null)return false;
+   currentPricing=next;pricingReady=true;window.examNajahPricing={...next};
+   document.querySelectorAll('#os-packages .os-pack').forEach(b=>{const k=keyFor(b),p=map[k],available=p.visible!==false,control=packageQtyControls.get(k);b.disabled=!available;if(control)control.wrap.style.display=available?'':'none';b.dataset.name=p.name||b.dataset.name;const title=b.querySelector('b'),desc=b.querySelector('small');if(title&&p.name)title.textContent=p.name;if(desc&&p.description)desc.textContent=p.description;});
+   selected=selected.filter(x=>map[x.key]?.visible!==false).map(x=>({...x,name:map[x.key].name,price:next[x.key]}));
+   for(let i=cart.length-1;i>=0;i--){const x=cart[i];if(map[x.key]?.visible===false)cart.splice(i,1);else{x.price=next[x.key];x.pack=map[x.key].name||x.pack;}}
+   refreshPrices();render();return true;
+ };
  const escapeSubject=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const allMaterials='جميع المواد + الإجابات النموذجية';
  const materialDetail=(grade,subject)=>subject||allMaterials;
@@ -369,6 +382,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    const chosenSubjects=isTawjihi?[...document.querySelectorAll('#os-subjects input:checked')].map(x=>x.value):[''];
    if(isTawjihi&&(chosenSubjects.length<1||chosenSubjects.length>subjectConfig.max)){$('os-note').textContent=`اختر مادة واحدة على الأقل وبحد أقصى ${subjectConfig.max} مواد لهذا الصف`;return}
    const manual=grade===manualGrade?$('os-manual-subjects').value.trim():'';if(grade===manualGrade&&!manual){$('os-note').textContent='اكتب المواد المطلوبة أولًا';return;}
+   if(!pricingReady&&!previewOnly){$('os-note').textContent='جاري التأكد من الأسعار الحالية، يرجى الانتظار أو تحديث الصفحة.';return}
    if(!selected.length){$('os-note').textContent='اختر باقة واحدة على الأقل';return}
    selected.forEach(p=>cart.push({grade:gradeSelect.selectedOptions[0].textContent,subject:manual||(isTawjihi?chosenSubjects.join('، '):''),subjects:manual?[manual]:(isTawjihi?[...chosenSubjects]:[]),pack:p.name,price:p.price,key:p.key,quantity:Math.max(1,Math.min(40,Number(p.quantity)||1))}));
    $('os-note').textContent='تمت إضافة الاختيار إلى السلة';
@@ -381,14 +395,14 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    gradePicker.scrollIntoView({behavior:'smooth',block:'center'});
    gradeSummary.focus({preventScroll:true});
  });
- function promo(){ return {bulk:cart.length>=2}; }
+ function promo(){ return {bulk:cart.reduce((n,x)=>n+Math.max(1,Number(x.quantity)||1),0)>=2}; }
  function render(){
    const box=$('os-cart');
    $('os-cart-step').style.display=cart.length?'block':'none';
    $('os-more-dropdown').style.display=cart.length?'block':'none';
    if(!cart.length){box.innerHTML='<p style="opacity:.8">لم تتم إضافة أي طلب بعد.</p>'}
    else box.innerHTML=cart.map((x,i)=>{const qty=Math.max(1,Number(x.quantity)||1),lineTotal=x.price*qty;return `<div class="os-cart-item"><div class="os-cart-item-head"><div><b>${escapeSubject(x.grade)}</b><br><small>${escapeSubject(x.pack)}</small><br><small>الكمية: ${qty} × ${x.price.toFixed(2)} د.أ</small></div><div class="os-cart-item-total"><b>${lineTotal.toFixed(2)} د.أ</b><button type="button" onclick="removeOrderItem(${i})">حذف</button></div></div><div class="os-cart-materials"><b>المواد المشمولة</b><span>${escapeSubject(materialDetail(x.grade,x.subject))}</span></div></div>`}).join('');
-   const cfg=window.examNajahPricing||JSON.parse(localStorage.getItem('examNajahPrices')||'{"normal":4.5,"save":6.5,"super":8.5,"delivery":1,"discount":1}'); const sub=cart.reduce((a,x)=>a+x.price*Math.max(1,Number(x.quantity)||1),0), delivery=cart.length?Number(cfg.delivery??1):0, p=promo(), bulkDiscount=p.bulk?Number(cfg.discount??1):0;
+   const cfg=currentPricing; const sub=cart.reduce((a,x)=>a+x.price*Math.max(1,Number(x.quantity)||1),0), delivery=cart.length?Number(cfg.delivery??1):0, p=promo(), bulkDiscount=p.bulk?Number(cfg.discount??1):0;
    $('os-sub').textContent=sub.toFixed(2)+' د.أ'; $('os-delivery').textContent=delivery.toFixed(2)+' د.أ'; $('os-discount').textContent='-'+bulkDiscount.toFixed(2)+' د.أ'; $('os-total').textContent=Math.max(0,sub+delivery-bulkDiscount).toFixed(2)+' د.أ';
    $('os-discount-row').style.display=p.bulk?'flex':'none';
  }
@@ -396,6 +410,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
  $('os-clear').addEventListener('click',()=>{if(!cart.length)return;cart.length=0;render();$('os-more-dropdown').style.display='none';$('os-note').textContent='تم مسح السلة ✅'});
  $('os-confirm').addEventListener('click',async()=>{
    if(previewOnly){alert('هذه نسخة معاينة فقط؛ لا يتم إرسال طلب حقيقي.');return}
+   if(!pricingReady){alert('تعذر التأكد من الأسعار الحالية. حدّث الصفحة وحاول مرة أخرى.');return}
    if(!cart.length){alert('أضف طلبًا واحدًا على الأقل إلى السلة.');return}
    const name=$('os-name').value.trim(), phone=digits($('os-phone').value), wa=digits($('os-wa').value);
    if(!name){alert('يرجى إدخال اسم الطالب');$('os-name').focus();return}
@@ -403,7 +418,7 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    for(const [id,label,val] of required){if(!validJordan(val)){alert(`يرجى إدخال ${label} بصيغة صحيحة: 07XXXXXXXX`);$(id).focus();return}}
    if(!$('os-city').value){alert('يرجى اختيار المحافظة');$('os-city').focus();return}
    if(!$('os-address').value.trim()){alert('يرجى إدخال العنوان بالتفصيل');$('os-address').focus();return}
-   const cfg=window.examNajahPricing||JSON.parse(localStorage.getItem('examNajahPrices')||'{"normal":4.5,"save":6.5,"super":8.5,"delivery":1,"discount":1}'); const sub=cart.reduce((a,x)=>a+x.price*Math.max(1,Number(x.quantity)||1),0), p=promo(), bulkDiscount=p.bulk?Number(cfg.discount??1):0, delivery=Number(cfg.delivery??1), total=Math.max(0,sub+delivery-bulkDiscount);
+   const cfg=currentPricing; const sub=cart.reduce((a,x)=>a+x.price*Math.max(1,Number(x.quantity)||1),0), p=promo(), bulkDiscount=p.bulk?Number(cfg.discount??1):0, delivery=Number(cfg.delivery??1), total=Math.max(0,sub+delivery-bulkDiscount);
    const items=cart.map(x=>{const qty=Math.max(1,Number(x.quantity)||1);return `${x.grade}${x.subject?` - ${x.subject}`:''} - ${x.pack} × ${qty} (${x.price.toFixed(2)} × ${qty} = ${(x.price*qty).toFixed(2)} د.أ)`}).join('\n');
    let orderCode='';
    const channelUrl='https://whatsapp.com/channel/0029VadAQr7F1YlYIG4Ean2E';
@@ -427,6 +442,11 @@ footer{background:linear-gradient(135deg,#0d2b50,#123f78)!important;color:#dce7f
    renderAdminIfOpen();
  });
  render();
+ if(location.hostname==='exam-success-pr15-test.onrender.com'&&new URLSearchParams(location.search).get('pricingDemo')==='1'){
+   let draft={...defaultPricing};try{draft={...draft,...JSON.parse(localStorage.getItem('examNajahPricingDemo')||'{}')}}catch{}
+   const labels={normal:'الباقة العادية',save:'باقة التوفير',super:'باقة السوبر'};
+   window.examNajahApplyPricing(Object.keys(labels).map(k=>({package_key:k,name:labels[k],price:draft[k],visible:true})),{deliveryFee:draft.delivery,multiPackageDiscount:draft.discount});
+ }
 })();
 </script>
 
@@ -904,9 +924,8 @@ body.owner-admin-mode #admin-login,body.owner-admin-mode #admin-panel{display:no
  const API=(localStorage.getItem('examNajahApiBase')||'https://exam-success-api.onrender.com').replace(/\/$/,'');
  async function sync(){try{const r=await fetch(API+'/api/site-content',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),c=d.content||{};
   if(c.hero){const local=JSON.parse(localStorage.getItem('examNajahOwnerContent')||'{}');localStorage.setItem('examNajahOwnerContent',JSON.stringify({title:c.hero.title||local.title||'',desc:c.hero.desc||local.desc||'',btn:c.hero.button||local.btn||'',orderTitle:c.hero.orderTitle||local.orderTitle||'',deliveryNote:c.hero.deliveryNote||local.deliveryNote||'',confirmBtn:c.hero.confirmBtn||local.confirmBtn||''}));const h=document.querySelector('.hero-welcome h2'),p=document.querySelector('.hero-welcome p'),b=document.querySelector('.heroBtns .btn'),oh=document.querySelector('.order-badge'),note=document.querySelector('.cart-tip'),cb=document.getElementById('os-confirm');if(h&&c.hero.title)h.textContent=c.hero.title;if(p&&c.hero.desc)p.textContent=c.hero.desc;if(b&&c.hero.button)b.textContent=c.hero.button;if(oh&&c.hero.orderTitle)oh.textContent='🛒 '+c.hero.orderTitle;if(note&&c.hero.deliveryNote)note.innerHTML=String(c.hero.deliveryNote).split('\n').map(x=>String(x).replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;',"\"":'&quot;'}[ch]))).join('<br>');if(cb&&c.hero.confirmBtn)cb.textContent=c.hero.confirmBtn;if(c.hero.image){const st=document.getElementById('ownerHeroStyle')||document.createElement('style');st.id='ownerHeroStyle';st.textContent='.heroGrid>.panel:before{background-image:url("'+c.hero.image.replace(/"/g,'%22')+'")}';document.head.appendChild(st)}}
-  if(Array.isArray(c.packages)){c.packages.forEach(function(p){const btn=document.querySelector('.os-pack[data-name="'+String(p.name||'').replace(/"/g,'\\\"')+'"]');});const map={};c.packages.forEach(function(p){map[p.package_key]=p});document.querySelectorAll('.os-pack').forEach(function(btn){const key=btn.classList.contains('normal')?'normal':btn.classList.contains('save')?'save':'super',p=map[key];if(!p||p.visible===false)return;btn.dataset.name=p.name;btn.dataset.price=String(p.price);const b=btn.querySelector('b'),sm=btn.querySelector('small'),st=btn.querySelector('strong');if(b)b.textContent=String(p.name).replace(/^الباقة\s*/,'');if(sm&&p.description)sm.textContent=p.description;if(st)st.textContent=Number(p.price).toFixed(2)+' د.أ';});}
-  if(c.settings){const pricing={normal:Number(c.settings.normal??3.5),save:Number(c.settings.save??4.5),super:Number(c.settings.super??5.5),delivery:Number(c.settings.deliveryFee??1),discount:Number(c.settings.multiPackageDiscount??1)};localStorage.setItem('examNajahPrices',JSON.stringify(pricing));window.examNajahPricing=pricing;const tip=document.querySelector('.cart-tip');if(tip)tip.innerHTML='⚡ التوصيل <b>'+pricing.delivery.toFixed(2)+' دينار</b><br/>⚡ خصم <b>'+pricing.discount.toFixed(2)+' دينار</b> عند اختيار باقتين أو أكثر';}
-  if(Array.isArray(c.packages)&&c.packages.length){const active=c.packages.filter(x=>x.visible!==false);const byKey=Object.fromEntries(active.map(x=>[x.package_key,x]));document.querySelectorAll('#os-packages .os-pack').forEach(btn=>{const key=btn.classList.contains('normal')?'normal':btn.classList.contains('save')?'save':'super';const p=byKey[key];if(!p){btn.style.display='none';return}btn.style.display='';btn.dataset.name=p.name;btn.dataset.price=Number(p.price).toFixed(2);const b=btn.querySelector('b'),small=btn.querySelector('small'),strong=btn.querySelector('strong');if(b)b.textContent=p.name.replace(/^باقة /,'');if(small&&p.description)small.textContent=p.description;if(strong)strong.textContent=Number(p.price).toFixed(2)+' د.أ'});const pricing={normal:Number(byKey.normal?.price??3.5),save:Number(byKey.save?.price??4.5),super:Number(byKey.super?.price??5.5),delivery:Number(c.settings?.deliveryFee??1),discount:Number(c.settings?.multiPackageDiscount??1)};window.examNajahPricing=pricing;localStorage.setItem('examNajahPrices',JSON.stringify(pricing));}else if(Array.isArray(c.products)){const pr={normal:Number(c.settings?.normal??3.5),save:Number(c.settings?.save??4.5),super:Number(c.settings?.super??5.5)};const mapped=c.products.map(x=>({...x,price:Number(x.price||pr[x.package||'normal']||pr.normal)}));localStorage.setItem('emtehan_products',JSON.stringify(mapped));if(typeof products!=='undefined'){products=mapped;if(typeof renderStore==='function')renderStore();}}
+  const demo=location.hostname==='exam-success-pr15-test.onrender.com'&&new URLSearchParams(location.search).get('pricingDemo')==='1';
+  if(!demo&&window.examNajahApplyPricing&&window.examNajahApplyPricing(c.packages,c.settings)){const pricing=window.examNajahPricing;const tip=document.querySelector('.cart-tip');if(tip)tip.textContent='التوصيل '+pricing.delivery.toFixed(2)+' دينار — خصم '+pricing.discount.toFixed(2)+' دينار عند اختيار نسختين أو أكثر';}
   if(c.orderTexts){const t=c.orderTexts||{};const ct=document.querySelector('.customer-title h3'),cd=document.querySelector('.customer-title p'),dt=document.querySelector('#os-delivery')?.parentElement?.querySelector('span'),dr=document.querySelector('#os-discount-row span'),mo=document.getElementById('os-more');if(ct&&t.customerTitle)ct.textContent=t.customerTitle;if(cd&&t.customerDesc)cd.textContent=t.customerDesc;if(dt&&t.deliveryText)dt.textContent=t.deliveryText;if(dr&&t.discountText)dr.textContent='⚡ '+t.discountText;}
   {
    let cms=c.cms||{};if(new URLSearchParams(location.search).get('cmsPreview')==='1'){try{const draft=JSON.parse(localStorage.getItem('examNajahCmsDraft')||'null');if(draft)cms=draft}catch(e){}}let gallery=cms.gallery;if(location.hostname==='exam-success-pr15-test.onrender.com'){try{const d=JSON.parse(localStorage.getItem('examNajahCmsDraft')||'null');if(d&&Array.isArray(d.gallery))gallery=d.gallery}catch(e){}}if(window.setExamGallery)window.setExamGallery(gallery);const of=cms.orderForm||{};
